@@ -225,14 +225,16 @@ jobs:
         env:
           DEVICE: ${{ inputs.device }}
         run: |
-          # Picks the named iPhone, or an iPhone on the newest iOS runtime. A plain model such as "iPhone 17" wins:
-          # the foldable iPhone Duo of iOS 27 lays a status pill over the top right corner, where apps put a button.
+          # Picks the named iPhone, or else a plain model such as "iPhone 17" on the newest iOS runtime that has one.
+          # The foldable iPhone Duo of iOS 27 comes last: its status pill covers the top right corner, where apps
+          # put a button, so a flow can't tap it.
+          xcrun simctl list devices available | grep -E '^-- iOS|iPhone' || true
           pick=$(xcrun simctl list devices available -j | jq -r --arg name "$DEVICE" '
             [.devices | to_entries[] | select(.key | test("SimRuntime\\.iOS-"))
               | (.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a | tonumber), (.b | tonumber)]) as $v
               | .value[] | select(.name | startswith("iPhone")) | select($name == "" or .name == $name)
-              | {v: $v, plain: (.name | test("^iPhone [0-9]+( Pro)?$")), udid, name}]
-            | sort_by([.v, .plain]) | last // empty | "\(.udid) \(.name)"')
+              | {v: $v, rank: (if (.name | test("^iPhone [0-9]+( Pro)?$")) then 2 elif (.name | test("Duo|Fold")) then 0 else 1 end), udid, name}]
+            | sort_by([.rank, .v]) | last // empty | "\(.udid) \(.name)"')
           if [ -z "$pick" ]; then echo "::error::No iPhone simulator matches '$DEVICE'"; exit 1; fi
           echo "Booting $pick"
           udid="${pick%% *}"

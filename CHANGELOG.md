@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Plain iPhone for the flows** the simulator job picks a plain model such as "iPhone 17 Pro" on the newest iOS. It took the foldable iPhone Duo of iOS 27, whose status pill covers the top right corner, so KeepPad's Settings gear took no tap.
+- **Plain iPhone for the flows** the simulator job picks a plain model such as "iPhone 17 Pro" on the newest runtime that has one, any other iPhone next, the foldable iPhone Duo last, and lists the iPhones it found. It took the foldable iPhone Duo of iOS 27, whose status pill covers the top right corner, so KeepPad's Settings gear took no tap.
 - **More on a failed iOS flow** the log now gives each text and id on screen with its bounds, the app's own errors and faults, each failure screenshot as a base64 JPEG, and the exception of each crash report, since the artifact can't upload while the org storage is full.
 - **Disk on the iOS runner** the simulator job first checks the free disk of the runner, and below 25 GB drops the Xcode caches, old archives and logs, and the checkouts of other apps, so a full `ios-vm` disk no longer kills a build mid way.
 - **Secrets script** `dependabot-ai-secrets.ps1` covers `mp3-upscaler`, which now calls the Dependabot auto merge.
