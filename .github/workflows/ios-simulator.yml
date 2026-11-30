@@ -101,6 +101,28 @@ jobs:
         shell: bash
         working-directory: ${{ inputs.app_dir }}
     steps:
+      # The ios-vm disk filled up mid build on 2026-11-30 and killed the runner. Each build of every app adds to it,
+      # so a low disk drops what the next build makes again. One runner serves the VM, so no other job uses them.
+      - name: Free disk space
+        working-directory: .
+        run: |
+          free_gb() { df -k "$HOME" | awk 'NR == 2 { print int($4 / 1048576) }'; }
+          work=$(dirname "$RUNNER_WORKSPACE")
+          echo "Free: $(free_gb) GB"
+          if [ "$(free_gb)" -ge 25 ]; then exit 0; fi
+          du -sh "$HOME"/Library/Developer/* "$HOME"/Library/Caches/* "$work"/* 2>/dev/null | sort -h | tail -n 15 || true
+          rm -rf "$HOME/Library/Developer/Xcode/DerivedData" "$HOME/Library/Developer/CoreSimulator/Caches" \
+            "$HOME/Library/Caches/CocoaPods" "$HOME/Library/Caches/org.swift.swiftpm"
+          find "$HOME/Library/Developer/Xcode/Archives" -mindepth 1 -maxdepth 1 -mtime +3 -exec rm -rf {} + 2>/dev/null || true
+          find "$(dirname "$work")/_diag" -name '*.log' -mtime +3 -delete 2>/dev/null || true
+          xcrun simctl delete unavailable || true
+          # The checkouts of the other apps come back with their next run.
+          for dir in "$work"/*/; do
+            name=$(basename "$dir")
+            case "$name" in _* | "$(basename "$RUNNER_WORKSPACE")") continue ;; esac
+            rm -rf "$dir"
+          done
+          echo "Free after the cleanup: $(free_gb) GB"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Pick the output folder and Xcode
         working-directory: .

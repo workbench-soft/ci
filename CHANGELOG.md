@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Disk on the iOS runner** the simulator job first checks the free disk of the runner, and below 25 GB drops the Xcode caches, old archives and logs, and the checkouts of other apps, so a full `ios-vm` disk no longer kills a build mid way.
 - **Secrets script** `dependabot-ai-secrets.ps1` covers `mp3-upscaler`, which now calls the Dependabot auto merge.
 - **Play upload with notes** `actions/play-upload` sends a bundle to a Google Play track with What's New in `en-US`, `en-AU` and 8 more store languages, so a nightly production release no longer goes out with empty notes.
 - **iOS version** `ios-upload` moves a build past the newest version Apple approved, so a nightly build of a live app uploads.
