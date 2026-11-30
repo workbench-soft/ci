@@ -4,7 +4,8 @@
 # A second run skips each step that is done.
 $ErrorActionPreference = 'Stop'
 $repos = @('alina-photo', 'app-updater', 'aspirationstyle', 'baristep', 'chrome-site-sources', 'disk-reorg',
-  'farnear', 'guitar-upscale', 'keeppad', 'medpoisk', 'memoire', 'memories', 'neuroigry', 'property-trends',
+  'farnear', 'guitar-upscale', 'keeppad', 'medpoisk', 'memoire', 'memories', 'mp3-upscaler', 'neuroigry',
+  'property-trends',
   'reddit-desk', 'servohop', 'skyaltar', 'suno-download', 'tickalot', 'tripforge', 'wake-share')
 $env:GH_PAGER = 'cat'
 if (-not $env:BWS_ACCESS_TOKEN) { $env:BWS_ACCESS_TOKEN = [Environment]::GetEnvironmentVariable('BWS_ACCESS_TOKEN', 'User') }
