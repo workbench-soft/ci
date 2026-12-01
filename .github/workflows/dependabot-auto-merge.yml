@@ -71,10 +71,10 @@ jobs:
           fi
           if [ "$UPDATE_TYPE" = version-update:semver-major ]; then
             gh label create dependabot-major --color B60205 --description "Major update, a person merges it" --force
-            gh pr edit "$PR" --add-label dependabot-major
+            gh api --method POST "repos/$GH_REPO/issues/$PR/labels" -f "labels[]=dependabot-major" >/dev/null
           fi
           # A new Dependabot push brings fresh code, so the fix job gets its tries again.
-          gh pr edit "$PR" --remove-label needs-person 2>/dev/null || true
+          gh api --method DELETE "repos/$GH_REPO/issues/$PR/labels/needs-person" >/dev/null 2>&1 || true
           for workflow in $WORKFLOWS; do
             if ! gh workflow view "$workflow" --ref "$HEAD" --yaml | grep -Eq '^[[:space:]]*workflow_dispatch:'; then
               echo "::error::$workflow is missing on $HEAD or has no workflow_dispatch trigger. Add the trigger, then reopen PR #$PR."
@@ -149,7 +149,7 @@ jobs:
             echo
             cat "$body"
           } > "$RUNNER_TEMP/new-body.md"
-          gh pr edit "$PR" --body-file "$RUNNER_TEMP/new-body.md"
+          gh api --method PATCH "repos/$GH_REPO/pulls/$PR" -F "body=@$RUNNER_TEMP/new-body.md" >/dev/null
 
   decide:
     if: >-
@@ -227,7 +227,7 @@ jobs:
             exit 0
           fi
           gh label create needs-person --color D93F0B --description "The checks fail and the fix job gave up" --force
-          gh pr edit "$number" --add-label needs-person
+          gh api --method POST "repos/$GH_REPO/issues/$number/labels" -f "labels[]=needs-person" >/dev/null
           gh pr comment "$number" --body "The checks still fail after $tries automatic fixes. Failed runs: $(for id in $failed; do printf '%s ' "$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$id"; done)"
           say "The checks fail and the fix job is out of tries." stop
 
@@ -338,7 +338,7 @@ jobs:
           comment="$RUNNER_TEMP/comment.md"
           if git diff --cached --quiet; then
             gh label create needs-person --color D93F0B --description "The checks fail and the fix job gave up" --force
-            gh pr edit "$PR" --add-label needs-person
+            gh api --method POST "repos/$GH_REPO/issues/$PR/labels" -f "labels[]=needs-person" >/dev/null
             { printf 'Claude found no change that fixes the checks.\n\n'; cat "$report"; } > "$comment"
             gh pr comment "$PR" --body-file "$comment"
             exit 0
