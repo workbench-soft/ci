@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Plain iPhone for the flows** the simulator job picks a plain model such as "iPhone 17 Pro" on the newest runtime that has one, any other iPhone next, the foldable iPhone Duo last, and lists the iPhones it found. It took the foldable iPhone Duo of iOS 27, whose status pill covers the top right corner, so KeepPad's Settings gear took no tap.
+- **More on a failed iOS flow** the log now gives each text and id on screen with its bounds, the app's own errors and faults, each failure screenshot as a base64 JPEG, and the exception of each crash report, since the artifact can't upload while the org storage is full.
+- **Disk on the iOS runner** the simulator job first checks the free disk of the runner, and below 25 GB drops the Xcode caches, old archives and logs, and the checkouts of other apps, so a full `ios-vm` disk no longer kills a build mid way.
+- **Secrets script** `dependabot-ai-secrets.ps1` covers `mp3-upscaler`, which now calls the Dependabot auto merge.
+- **Play upload with notes** `actions/play-upload` sends a bundle to a Google Play track with What's New in `en-US`, `en-AU` and 8 more store languages, so a nightly production release no longer goes out with empty notes.
+- **iOS version** `ios-upload` moves a build past the newest version Apple approved, so a nightly build of a live app uploads.
+
+- **Kept simulator builds** the simulator job copies each built `.app` to `~/wbs-apps/` of the runner, so the `ios-vm` VM holds the last build of every app for a hands-on look.
 - **Purchase shots from nested folders** the Maestro step copies screenshots from the folders under its output dir up to the top, and the log lists them, so `iap_review_shots` finds them.
 - **JS log on a failed flow** a failed Maestro flow prints the app's JavaScript log of the last 15 minutes beside the texts on screen.
 - **Found workspace on upload** the upload step takes the workspace and scheme the build step found, so an Expo caller without `workspace` and `scheme` no longer fails with exit 66.

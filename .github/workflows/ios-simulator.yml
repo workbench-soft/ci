@@ -101,6 +101,28 @@ jobs:
         shell: bash
         working-directory: ${{ inputs.app_dir }}
     steps:
+      # The ios-vm disk filled up mid build on 2026-11-30 and killed the runner. Each build of every app adds to it,
+      # so a low disk drops what the next build makes again. One runner serves the VM, so no other job uses them.
+      - name: Free disk space
+        working-directory: .
+        run: |
+          free_gb() { df -k "$HOME" | awk 'NR == 2 { print int($4 / 1048576) }'; }
+          work=$(dirname "$RUNNER_WORKSPACE")
+          echo "Free: $(free_gb) GB"
+          if [ "$(free_gb)" -ge 25 ]; then exit 0; fi
+          du -sh "$HOME"/Library/Developer/* "$HOME"/Library/Caches/* "$work"/* 2>/dev/null | sort -h | tail -n 15 || true
+          rm -rf "$HOME/Library/Developer/Xcode/DerivedData" "$HOME/Library/Developer/CoreSimulator/Caches" \
+            "$HOME/Library/Caches/CocoaPods" "$HOME/Library/Caches/org.swift.swiftpm"
+          find "$HOME/Library/Developer/Xcode/Archives" -mindepth 1 -maxdepth 1 -mtime +3 -exec rm -rf {} + 2>/dev/null || true
+          find "$(dirname "$work")/_diag" -name '*.log' -mtime +3 -delete 2>/dev/null || true
+          xcrun simctl delete unavailable || true
+          # The checkouts of the other apps come back with their next run.
+          for dir in "$work"/*/; do
+            name=$(basename "$dir")
+            case "$name" in _* | "$(basename "$RUNNER_WORKSPACE")") continue ;; esac
+            rm -rf "$dir"
+          done
+          echo "Free after the cleanup: $(free_gb) GB"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Pick the output folder and Xcode
         working-directory: .
@@ -203,14 +225,17 @@ jobs:
         env:
           DEVICE: ${{ inputs.device }}
         run: |
-          # Picks the named iPhone, or any iPhone, on the newest iOS runtime.
+          # Picks the named iPhone, or else a plain model such as "iPhone 17" on the newest iOS runtime that has one.
+          # The foldable iPhone Duo of iOS 27 comes last: its status pill covers the top right corner, where apps
+          # put a button, so a flow can't tap it.
+          xcrun simctl list devices available | grep -E '^-- iOS|iPhone' || true
           pick=$(xcrun simctl list devices available -j | jq -r --arg name "$DEVICE" '
             [.devices | to_entries[] | select(.key | test("SimRuntime\\.iOS-"))
               | (.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a | tonumber), (.b | tonumber)]) as $v
               | .value[] | select(.name | startswith("iPhone")) | select($name == "" or .name == $name)
-              | {v: $v, udid, name}]
-            | sort_by(.v) | last // empty | "\(.udid) \(.name)"')
-          if [ -z "$pick" ]; then echo "::error::No iPhone simulator matches '$DEVICE'"; xcrun simctl list devices available | grep -E "^--|iPhone"; exit 1; fi
+              | {v: $v, rank: (if (.name | test("^iPhone [0-9]+( Pro)?$")) then 2 elif (.name | test("Duo|Fold")) then 0 else 1 end), udid, name}]
+            | sort_by([.rank, .v]) | last // empty | "\(.udid) \(.name)"')
+          if [ -z "$pick" ]; then echo "::error::No iPhone simulator matches '$DEVICE'"; exit 1; fi
           echo "Booting $pick"
           udid="${pick%% *}"
           # The ios-vm runner keeps its simulators between runs, so each run starts on a clean one.
@@ -224,6 +249,8 @@ jobs:
           app=$(find "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -n 1)
           bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
           echo "APP_ID=$bundle" >> "$GITHUB_ENV"
+          # The ios-vm runner keeps the last build of each app, so the owner can install them all in one simulator.
+          mkdir -p "$HOME/wbs-apps" && rm -rf "$HOME/wbs-apps/$bundle.app" && cp -R "$app" "$HOME/wbs-apps/$bundle.app" || true
           xcrun simctl install "$SIM_UDID" "$app"
           xcrun simctl launch "$SIM_UDID" "$bundle"
           # The first screen needs time to load the JS bundle.
@@ -274,29 +301,38 @@ jobs:
           echo "Nested pictures: $(find "$out" -mindepth 2 -name '*.png' | head -n 40 | tr '\n' ' ')"
           if [ "$status" -ne 0 ]; then
             # The artifact can fail to upload, so the log shows the texts on screen when a flow failed.
+            # Each text comes with its bounds, so a tap that lands on another element shows.
             echo "Texts on screen now:"
             # shellcheck disable=SC2086
             mise x $tools -- maestro --device "$SIM_UDID" hierarchy 2>/dev/null |
-              jq -r '.. | objects | .attributes? // empty | (.text // empty), (.accessibilityText // empty)' 2>/dev/null |
-              grep -v '^$' | sort -u | head -n 80 || true
-            for png in "$out"/connect-*.png "$out"/step-*.png; do
-              [ -f "$png" ] || continue
-              sips -Z 700 -s format jpeg -s formatOptions 60 "$png" --out /tmp/dbg.jpg >/dev/null 2>&1 || continue
-              echo "DEBUG-IMG-BEGIN $(basename "$png")"
-              base64 -i /tmp/dbg.jpg | fold -w 4000
-              echo "DEBUG-IMG-END"
-            done
-            echo "DEBUG hierarchy with bounds:"
-            # shellcheck disable=SC2086
-            mise x $tools -- maestro --device "$SIM_UDID" hierarchy 2>/dev/null |
-              jq -c '.. | objects | select(.attributes?) | .attributes | with_entries(select(.value != "" and .value != null))' 2>/dev/null |
-              head -n 150 || true
+              jq -r '.. | objects | .attributes? // empty | [.text, .accessibilityText, .["resource-id"]] as $names |
+                ($names | map(select(. != null and . != "")) | join(" | ")) as $name |
+                select($name != "") | "\($name) \(.bounds // "")"' 2>/dev/null |
+              sort -u | head -n 120 || true
             # A JS warning or error names the cause the screen only hints at, such as a failed request.
             echo "JS log of the app:"
             app=$(find "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -n 1)
             exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
             xcrun simctl spawn "$SIM_UDID" log show --last 15m --style compact --predicate "process == \"$exe\" AND category == \"javascript\"" 2>/dev/null |
               tail -n 60 || true
+            # The system frameworks log many errors of their own, so only the app's own subsystems show.
+            echo "Errors and faults of the app:"
+            xcrun simctl spawn "$SIM_UDID" log show --last 15m --style compact \
+              --predicate "process == \"$exe\" AND (messageType == error OR messageType == fault) AND NOT subsystem BEGINSWITH \"com.apple\"" 2>/dev/null |
+              grep -v '^Timestamp' | tail -n 60 || true
+            # Each failure screenshot goes into the log as a small JPEG in base64, for a look without the artifact:
+            # copy the lines between the markers and run base64 -d on them.
+            find "$out" -path '*/screenshots/*.png' | head -n 6 | while read -r png; do
+              sips -s format jpeg -s formatOptions 40 -Z 480 "$png" --out "$RUNNER_TEMP/shot.jpg" >/dev/null 2>&1 || continue
+              echo "==== base64 jpeg of $png"
+              base64 -i "$RUNNER_TEMP/shot.jpg"
+              echo "==== end"
+            done
+            echo "Crash reports of the app:"
+            find "$HOME/Library/Logs/DiagnosticReports" -name "$exe*.ips" -newer "$GITHUB_EVENT_PATH" 2>/dev/null | while read -r ips; do
+              echo "== $ips"
+              grep -oE '"(exception|termination|asi|lastExceptionBacktrace)":[^]]{0,600}' "$ips" | head -n 8 || true
+            done
           fi
           exit "$status"
       # A purchase needs a picture of the app selling it before App Review takes it. CI artifacts can be full, so the
@@ -342,4 +378,4 @@ jobs:
           name: ios-simulator
           path: ${{ runner.temp }}/ios-simulator
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3

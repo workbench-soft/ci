@@ -12,6 +12,7 @@ Shared GitHub Actions steps for the workbench-soft repos. A fix here reaches eac
 | `scripts/ios-check.ts`                        | Lists each Android only piece of an app with no iOS plan, and fails on one missing from `ios-check.json`     |
 | `actions/affected`                            | Says whether a product changed since its last green run or release, so CI skips the jobs of an unchanged one |
 | `actions/ios-check`                           | Runs `ios-check.ts` in a job of the app repo                                                                 |
+| `actions/play-upload`                         | Sends an Android bundle to a Google Play track with What's New in 9 languages                                |
 | `.github/workflows/ios-simulator.yml`         | Builds an Expo or Capacitor app for the iPhone simulator, runs its Maestro flows, uploads the screenshots    |
 
 ## Use it in a repo
@@ -129,12 +130,32 @@ jobs:
 - **Check first** the `ios-check` job runs on the org's `CI_RUNNER` and stops the run before the macOS job when an item is missing.
 - **npm apps** an app with `package-lock.json` skips `pnpm install` and runs `cap` through `npm exec`. It passes `install_args: node` and installs in `web_build`, such as `npm ci && npm run build`.
 - **Build** `expo prebuild --platform ios`, or the web build with `cap sync ios`, then `pod install` and `xcodebuild` in Release for `iphonesimulator` with signing off.
-- **Run** an iPhone simulator of the newest iOS boots, the app launches for `launch.png`, and Maestro `cli-2.12.1` runs each flow under `e2e/maestro/`.
+- **Run** an iPhone simulator of the newest iOS boots, a plain model such as "iPhone 17 Pro" first and the foldable iPhone Duo last, the app launches for `launch.png`, and Maestro `cli-2.12.1` runs each flow under `e2e/maestro/`.
 - **Runner** the job runs on `[self-hosted, ios-vm]`, a Tart VM with Xcode on the owner's work Mac, at no GitHub minutes. A repo variable `CI_IOS_RUNNER` set to `["macos-latest"]` moves it to GitHub, where a minute counts as 10.
-- **Upload** with `upload: true` and the five secrets `ASC_API_KEY_P8`, `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, `APPLE_DIST_CERT_P12_BASE64` and `APPLE_DIST_CERT_PASSWORD`, the job archives a signed App Store build once the flows pass and uploads it with `altool`. `actions/ios-upload` finds or makes the profile `<bundle id> App Store CI` on the team's distribution certificate, sets manual signing on the app target alone, and takes the date and time as the build number. `marketing_version` sets the version string. It needs `workspace` set to the `.xcodeproj`.
+- **Disk** the job first reads the runner's free disk. Below 25 GB it lists the biggest folders, then drops Xcode DerivedData, the simulator and pod caches, archives and runner logs over 3 days old, and the checkouts of other apps.
+- **Upload** with `upload: true` and the five secrets `ASC_API_KEY_P8`, `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, `APPLE_DIST_CERT_P12_BASE64` and `APPLE_DIST_CERT_PASSWORD`, the job archives a signed App Store build once the flows pass and uploads it with `altool`. `actions/ios-upload` finds or makes the profile `<bundle id> App Store CI` on the team's distribution certificate, sets manual signing on the app target alone, and takes the date and time as the build number. `marketing_version` sets the version string, or the project keeps its own. Once Apple approved that version, `scripts/ios-version.ts` moves the build to the next one: `1.1` becomes `1.1.1`, `2026.11.26` becomes `2026.11.27`, and a rejected or waiting version keeps its string. It needs `workspace` set to the `.xcodeproj`.
 - **Purchase shots** `iap_review_shots` takes space separated `product=screenshot` pairs. After the flows, `actions/iap-review-shots` uploads each Maestro screenshot as the App Review screenshot of its in-app purchase, with the three `ASC_API_*` secrets. A purchase that has one keeps it.
 - **Artifact** `ios-simulator` holds the screenshots, the Maestro report and debug output, crash reports and the last 300 lines of the xcodebuild log. `gh run download <run> -n ios-simulator` fetches it.
 - **Another workflow** `uses: workbench-soft/ci/actions/ios-check@main` with `app_dir` runs the check alone, after `actions/setup` puts Node 24 on PATH.
+
+## Send a bundle to Google Play
+
+`actions/play-upload` sends a bundle to a Play track with What's New in each store language. The nightly bundle step of an app repo:
+
+```yaml
+- uses: workbench-soft/ci/actions/play-upload@main
+  with:
+    service_account_json: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    package: com.workbenchsoft.keeppad
+    release_files: dist/keeppad.aab
+    release_name: ${{ steps.version.outputs.tag }}
+    track: ${{ vars.PLAY_TRACK }}
+```
+
+- **Notes** the action writes `whatsnew-<locale>` for `en-US`, `en-AU`, `ru-RU`, `de-DE`, `fr-FR`, `es-ES`, `zh-CN`, `ja-JP`, `ko-KR` and `no-NO` from `actions/play-upload/notes.json`. A language missing from the listing still passes Play's check.
+- **Own notes** `notes_dir` points at a folder of the repo's own `whatsnew-*` files.
+- **Extras** `mapping_file` sends the R8 mapping. `changes_not_sent_for_review: "true"` uploads without a review request, for an app Play won't send on its own.
+- **Release** the upload goes out with `status: completed`, so a `production` track release starts at once.
 
 ## CI runs on main only
 
