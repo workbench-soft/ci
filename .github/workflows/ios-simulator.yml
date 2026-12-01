@@ -378,4 +378,4 @@ jobs:
           name: ios-simulator
           path: ${{ runner.temp }}/ios-simulator
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
