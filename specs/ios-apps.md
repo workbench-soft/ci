@@ -114,3 +114,12 @@
 - **Why** an in-app purchase stays `MISSING_METADATA` until it has an App Review screenshot of the app selling it. A web build sells nothing, and the org artifact storage is full, so a Maestro screenshot can't leave CI as an artifact.
 - **Changes** `ios-simulator.yml` takes `iap_review_shots`, such as `keeppad_remove_ads=record-02-cancelled.png keeppad_pro=settings-02-pro.png`. After the flows, `actions/iap-review-shots` runs `scripts/iap-review-shots.ts`, which uploads each screenshot to its purchase through the API. A purchase that has a shot keeps it.
 - **Docs** README, CHANGELOG, `docs/features.md`.
+
+## 2026-12-05 Require successful flows for App Store uploads
+
+The diagnostic flows_gate switch formerly allowed a failed Maestro suite to
+continue into an App Store upload. Upload runs now always fail with their
+flows, and both build and purchase-screenshot uploads require the Maestro
+step to succeed. Diagnostic-only runs may still continue and collect logs.
+Regression cases evaluate the actual workflow expressions for both gate
+values and successful, failed, skipped and cancelled flow outcomes.
