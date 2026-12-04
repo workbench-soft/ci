@@ -70,6 +70,9 @@
   installs each kept app into one simulator the owner taps through.
 - **Artifact** `ios-simulator` holds the screenshots, the Maestro output and
   the last 300 lines of the xcodebuild log.
+- **Failed flows** print the app's JavaScript, app subsystem and native network
+  errors. The network section includes only the app process, errors or faults,
+  and the last 60 lines from 15 minutes; collecting it cannot hide the flow failure.
 - **Secrets** one optional secret `build_env` holds `KEY=value` lines for the
   build, such as Firebase keys. Each value gets masked.
 

@@ -321,6 +321,11 @@ jobs:
             xcrun simctl spawn "$SIM_UDID" log show --last 15m --style compact \
               --predicate "process == \"$exe\" AND (messageType == error OR messageType == fault) AND NOT subsystem BEGINSWITH \"com.apple\"" 2>/dev/null |
               grep -v '^Timestamp' | tail -n 60 || true
+            # Native TLS and connection errors live in Apple subsystems, outside the app-only log.
+            echo "Network errors and faults of the app:"
+            xcrun simctl spawn "$SIM_UDID" log show --last 15m --style compact \
+              --predicate "process == \"$exe\" AND (subsystem == \"com.apple.CFNetwork\" OR subsystem == \"com.apple.network\") AND (messageType == error OR messageType == fault)" 2>/dev/null |
+              grep -v '^Timestamp' | tail -n 60 || true
             # Each failure screenshot goes into the log as a small JPEG in base64, for a look without the artifact:
             # copy the lines between the markers and run base64 -d on them.
             find "$out" -path '*/screenshots/*.png' | head -n 6 | while read -r png; do

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show bounded native network errors when an iOS flow fails, so TLS and connection failures appear beside the app logs.
+
 - **Hosted build tools** fresh GitHub runners reuse the mise tool cache, saved after installation and separated by selected tools. Persistent runners keep their local installs and Windows install lock; every job still runs tool installation and frozen dependency checks.
 - Require passing Maestro flows before App Store build or purchase-screenshot uploads, even when diagnostic continuation is requested.
 
