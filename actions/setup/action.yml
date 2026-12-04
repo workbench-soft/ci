@@ -18,12 +18,14 @@ runs:
       run: echo "MISE_SHIMS_DIR=$RUNNER_TEMP/mise-shims" >> "$GITHUB_ENV"
     - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       with:
-        # The tools stay on the dev machine between runs. A cache would upload them to GitHub on each run.
-        cache: false
-        # Many runner services share one mise folder on the PC, so the steps below install the tools one job at a time.
-        install: false
+        # Fresh hosted runners reuse tools; persistent runners already keep their installs locally.
+        cache: ${{ runner.environment == 'github-hosted' }}
+        # The action only saves its cache when it also installs the tools.
+        install: ${{ runner.environment == 'github-hosted' }}
+        # Keep caches for different selected tool sets separate.
+        install_args: ${{ inputs.install_args }}
     - name: Install the tools, one job at a time on the PC
-      if: runner.os == 'Windows'
+      if: runner.environment != 'github-hosted' && runner.os == 'Windows'
       # Windows PowerShell ships with Windows, and pwsh may be missing on the runner.
       shell: powershell
       env:
@@ -42,7 +44,7 @@ runs:
           $mutex.Dispose()
         }
     - name: Install the tools
-      if: runner.os != 'Windows'
+      if: runner.environment != 'github-hosted' && runner.os != 'Windows'
       shell: bash
       env:
         MISE_INSTALL_ARGS: ${{ inputs.install_args }}
