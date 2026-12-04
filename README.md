@@ -29,8 +29,8 @@ The action keeps mise shims under `runner.temp` for the whole job, the
 caller's steps too. On Windows it installs the tools one job at a time,
 since the PC runners share one mise folder.
 
-GitHub-hosted runners restore the mise tool cache and save it after the job,
-including tools installed by the steps below the action. The cache key includes
+GitHub-hosted runners restore the mise tool cache and save it after installing
+the configured tools inside the mise action. The cache key includes
 the platform, tool configuration and selected `install_args`. Every run still
 calls `mise install` and uses the frozen pnpm lockfile, so an empty cache remains
 a supported build path. Self-hosted runners keep using their local installs

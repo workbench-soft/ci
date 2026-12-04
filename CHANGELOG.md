@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Hosted build tools** fresh GitHub runners reuse the mise tool cache, saved after the custom install steps and separated by selected tools. Persistent runners keep their local installs; every job still runs tool installation and frozen dependency checks.
+- **Hosted build tools** fresh GitHub runners reuse the mise tool cache, saved after installation and separated by selected tools. Persistent runners keep their local installs and Windows install lock; every job still runs tool installation and frozen dependency checks.
 
 - **Checks before merge** Lint runs on every PR; public Dependabot automation uses its completed checks, verified version metadata and an exact-head merge without a privileged PR trigger. Public jobs use hosted runners.
 

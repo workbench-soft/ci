@@ -20,13 +20,12 @@ runs:
       with:
         # Fresh hosted runners reuse tools; persistent runners already keep their installs locally.
         cache: ${{ runner.environment == 'github-hosted' }}
-        # Installation happens below, so save afterwards and key each selected tool set separately.
-        cache_save_post: true
+        # The action only saves its cache when it also installs the tools.
+        install: ${{ runner.environment == 'github-hosted' }}
+        # Keep caches for different selected tool sets separate.
         install_args: ${{ inputs.install_args }}
-        # Many runner services share one mise folder on the PC, so the steps below install the tools one job at a time.
-        install: false
     - name: Install the tools, one job at a time on the PC
-      if: runner.os == 'Windows'
+      if: runner.environment != 'github-hosted' && runner.os == 'Windows'
       # Windows PowerShell ships with Windows, and pwsh may be missing on the runner.
       shell: powershell
       env:
@@ -45,7 +44,7 @@ runs:
           $mutex.Dispose()
         }
     - name: Install the tools
-      if: runner.os != 'Windows'
+      if: runner.environment != 'github-hosted' && runner.os != 'Windows'
       shell: bash
       env:
         MISE_INSTALL_ARGS: ${{ inputs.install_args }}
