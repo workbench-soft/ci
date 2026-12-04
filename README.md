@@ -12,6 +12,7 @@ Shared GitHub Actions steps for the workbench-soft repos. A fix here reaches eac
 | `scripts/ios-check.ts`                        | Lists each Android only piece of an app with no iOS plan, and fails on one missing from `ios-check.json`     |
 | `actions/affected`                            | Says whether a product changed since its last green run or release, so CI skips the jobs of an unchanged one |
 | `actions/ios-check`                           | Runs `ios-check.ts` in a job of the app repo                                                                 |
+| `actions/ios-trusted-root`                    | Validates independently approved CA roots for a temporary curl bundle and the selected simulator             |
 | `actions/play-upload`                         | Sends an Android bundle to a Google Play track with What's New in 9 languages                                |
 | `.github/workflows/ios-simulator.yml`         | Builds an Expo or Capacitor app for the iPhone simulator, runs its Maestro flows, uploads the screenshots    |
 
@@ -66,6 +67,13 @@ jobs:
 - **Claude** the notes and the fix run on the PC runner, under the Claude subscription. `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` lasts a year, and without it the PC login ends after a few weeks. A public repo skips both jobs. `scripts/person-steps/dependabot-ai-secrets.ps1` makes the token and sets both secrets in each calling repo.
 - **Dispatch token** the Dependabot and Actions secret `CI_DISPATCH_TOKEN` of each calling repo starts the listed workflows, so a Release or Deploy web on `workflow_run` follows them. Without it the workflow token starts them, and GitHub fires no `workflow_run` for such a run.
 - **`workflow_dispatch`** each file in `workflows` needs this trigger. Without it the run fails before the merge and names the file, and the PR stays open.
+
+## Approved iOS roots
+
+Managed iOS networks can opt into approved-root provisioning with paired
+protected certificate and SHA256 secrets. The default trust remains unchanged
+when unset. See [approved roots](specs/ios-trusted-roots.md) for the one-time
+configuration, strict validation and probe integration.
 
 ## Run only what changed
 

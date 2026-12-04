@@ -1,0 +1,21 @@
+name: Approved iOS roots
+description: Validate pinned CA roots for a temporary curl bundle and an explicitly selected simulator.
+inputs:
+  certificates:
+    description: Independently approved PEM root certificates. Empty preserves standard trust.
+    default: ""
+  sha256:
+    description: Exact SHA256 allowlist, one fingerprint per root, separated by newlines or commas.
+    default: ""
+  simulator:
+    description: UUID of the freshly erased and booted simulator. Empty only prepares the curl bundle.
+    default: ""
+outputs:
+  configured:
+    description: Whether an approved-root configuration was supplied.
+  ca_bundle:
+    description: Temporary PEM bundle containing built-in public roots and approved roots; empty when unset.
+runs:
+  using: node24
+  main: index.mjs
+  post: cleanup.mjs

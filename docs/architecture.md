@@ -33,6 +33,16 @@ flowchart LR
 | Affected   | `affected.ts`, Node, pnpm     | Says which products a push changed, from git and the pnpm graph |
 | Test       | `test-release.sh`, sh and git | Checks the two release scripts in a throwaway repo              |
 
+## Approved iOS trust
+
+`actions/ios-trusted-root` runs in the Actions Node 24 runtime without package
+installation. `scripts/ios-trust/certificates.ts` validates the complete PEM
+bundle against independently approved fingerprints before any command runs.
+`prepare.ts` reads the built-in public roots, writes private temporary files and
+optionally calls `simctl keychain <UUID> add-root-cert` after erase/boot. Its post
+step removes only its own temporary directory. The Mac's system/login trust is
+never changed. See [the provisioning contract](../specs/ios-trusted-roots.md).
+
 ## Shared formats
 
 Two scripts share two formats, and `mise run test` keeps them in step.
