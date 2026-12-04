@@ -157,19 +157,27 @@ jobs:
 - **Extras** `mapping_file` sends the R8 mapping. `changes_not_sent_for_review: "true"` uploads without a review request, for an app Play won't send on its own.
 - **Release** the upload goes out with `status: completed`, so a `production` track release starts at once.
 
-## CI runs on main only
+## Checks before merge
 
-Every workbench-soft repo runs its workflows on pushes to the default branch. PR runs are off: an agent runs the repo's tests and linter locally, merges, then may watch the run on main. A failure there gets its fix in a new PR.
+Every code change runs its checks on a pull request and again on the default
+branch. Agents verify the current PR revision before merging and check the
+resulting main build. Local checks catch problems sooner; the PR run verifies
+the merge in the runner environment.
 
-To turn PR runs back on in a repo:
+Public repositories use hosted runners with read-only permissions for PR code.
+Private repositories admit only same-repository PRs to self-hosted runners.
+Release and deploy steps remain restricted to the default branch and to a
+commit whose required checks passed.
 
-1. Find the off triggers: `git grep -n "# pull_request:" .github/workflows`.
-2. In each hit, delete the two `# PR runs are off` comment lines and uncomment the `pull_request:` line and the lines indented under it.
-3. Change the "merge first" line for that repo in `writing-style.instructions.md` of `workbench-soft/agent-skills`, so agents wait for CI again.
+This public repository starts Lint with `pull_request`. Its Dependabot merge
+workflow starts only after Lint through `workflow_run`, so it needs no
+`pull_request_target` policy exception. It reads verified Dependabot commit
+metadata, leaves major or unclassified updates for review, and submits the
+merge with the exact tested head SHA. The privileged job checks out no PR code.
 
 ## Test a change
 
-`mise run lint` runs actionlint on the workflows and oxlint and `tsc` on the scripts. `mise run test` checks the release scripts against a throwaway git repo, and `ios-check.ts` with Vitest. CI runs the lint on each push to main that changes more than Markdown.
+`mise run lint` runs actionlint on the workflows and oxlint and `tsc` on the scripts. `mise run test` checks the release scripts against a throwaway git repo, and `ios-check.ts` with Vitest. CI runs the same lint and tests on PRs and on each code push to main.
 
 Lint runs through `actions/setup`, so a broken setup action fails here first. A repo that calls `jdx/mise-action` directly should write `MISE_SHIMS_DIR=$RUNNER_TEMP/mise-shims` to `$GITHUB_ENV` before it, as the setup action does.
 

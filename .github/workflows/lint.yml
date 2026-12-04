@@ -8,9 +8,8 @@ on:
     paths: ["**", "!**.md"]
   # merge-dependabot.yml starts it on main after a Dependabot merge.
   workflow_dispatch:
-  # PR runs are off: agents run the tests and linter locally before they merge.
-  # To run this on PRs again, uncomment the pull_request lines below.
-  # pull_request:
+  # Test the proposed merge on an isolated hosted runner before it reaches every app.
+  pull_request:
 
 # A newer push to the same branch or PR cancels this run on GitHub's side.
 # The local-ci page cancels the runs GitHub leaves, such as those of a merged PR.

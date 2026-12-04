@@ -99,3 +99,15 @@ A merge on open put each bad update straight on `main`, so the next build there 
 - **Free** Claude runs from the login of the PC, under the Claude subscription, with no API key. GitHub Models was dropped: `actions/ai-inference` v3 calls the Copilot CLI, which needs a paid seat. A public repo skips the `fix` and `notes` jobs, since its jobs can't run on the PC.
 - **Unattended Claude** it runs with `--setting-sources project`, so the hooks and rules of the person's own setup stay out, and with a short list of allowed tools. The notes job gets read tools only.
 - **Token** the `workflow_run` path reads Actions secrets, since the person's token started the checks. Each calling repo needs `CI_DISPATCH_TOKEN` as an Actions secret beside the Dependabot one.
+
+## 2026-12-05 Validate PRs and keep public Dependabot automation trusted
+
+GitHub rejected the public `pull_request_target` trigger before a job could
+start, leaving dependency updates without checks. Lint now runs on ordinary
+pull requests with a read-only token. The merge workflow listens to its
+completion, reads the PR's exact current head and verified commit metadata,
+and leaves major or unknown updates for review. Its public jobs run on hosted
+runners and its privileged job never checks out PR code. The merge API rejects
+a changed head. Regression fixtures cover patch, minor, major, mixed,
+unverified, unknown and human-authored commits. Agents wait for the proposed
+revision's checks and verify main after merge.

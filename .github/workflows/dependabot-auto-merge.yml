@@ -45,7 +45,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request_target' &&
       github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","local"]') }}
+    runs-on: ${{ github.event.repository.private && fromJSON(vars.CI_RUNNER || '["self-hosted","local"]') || 'ubuntu-latest' }}
     concurrency:
       group: dependabot-test-${{ github.event.pull_request.number }}
     permissions:
@@ -156,7 +156,7 @@ jobs:
       github.event_name == 'workflow_run' &&
       startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
       github.event.workflow_run.head_repository.full_name == github.repository
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","local"]') }}
+    runs-on: ${{ github.event.repository.private && fromJSON(vars.CI_RUNNER || '["self-hosted","local"]') || 'ubuntu-latest' }}
     # Two check workflows can end together. They take turns, so one merges or one fixes.
     concurrency:
       group: dependabot-${{ github.event.workflow_run.head_branch }}
@@ -187,9 +187,23 @@ jobs:
           { echo "pr=$number"; echo "base=$base"; } >> "$GITHUB_OUTPUT"
           [ "$head" = "$SHA" ] || { say "PR #$number moved on to $head, so this run of $SHA is old." stop; exit 0; }
 
-          strangers=$(gh api "repos/$GH_REPO/pulls/$number/commits?per_page=100" \
-            --jq "[.[] | .commit.author.email | select(contains(\"dependabot[bot]\") or . == \"$BOT_EMAIL\" | not)] | length")
-          [ "$strangers" = 0 ] || { say "A person pushed to PR #$number, so it waits for them." stop; exit 0; }
+          commits=$(gh api "repos/$GH_REPO/pulls/$number/commits?per_page=100")
+          # dependency-policy-start: tests execute this block with real commit fixtures.
+          if ! jq -e 'length > 0 and length < 100 and all(.[];
+            (.author.login == "dependabot[bot]" and .commit.verification.verified == true and
+              (.commit.message | test("(?m)^  update-type: version-update:semver-(major|minor|patch)$"))) or
+            (.author.login == "github-actions[bot]" and (.commit.message | contains("[dependabot-fix]"))))' \
+            <<< "$commits" >/dev/null; then
+            say "The commits contain unverified or unclassified changes; review the PR." stop
+            exit 0
+          fi
+          types=$(jq -r '.[] | select(.author.login == "dependabot[bot]") | .commit.message' <<< "$commits" |
+            sed -nE 's/^  update-type: (version-update:semver-(major|minor|patch))$/\1/p')
+          if [ -z "$types" ] || { [ "$ALLOW_MAJOR" != true ] && grep -qx 'version-update:semver-major' <<< "$types"; }; then
+            say "Major or missing version metadata needs review." stop
+            exit 0
+          fi
+          # dependency-policy-end
           labels=$(gh pr view "$number" --json labels --jq '[.labels[].name] | join(" ")')
           case " $labels " in *" needs-person "*) say "PR #$number waits for a person." stop; exit 0 ;; esac
 
@@ -261,7 +275,7 @@ jobs:
             fi
           done
 
-          gh pr merge "$PR" --squash --delete-branch
+          gh api --method PUT "repos/$GH_REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" >/dev/null
 
           # Checks and their paired release builds start together on the merged branch.
           # A run the workflow token starts fires no workflow_run, so a Release on workflow_run of Checks follows only

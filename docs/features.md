@@ -41,6 +41,7 @@ Spec: [play-upload](../specs/play-upload.md).
 - **What it gives** a Dependabot PR merges once the checks pass on its branch, so a bad update stays off main. Claude fixes a red branch, 2 tries at most, and writes at the top of the PR what gets better, what can break and where the repo uses the package.
 - **Limits** a major update waits for a person, unless the repo sets `allow_major`. A PR a person pushed to waits for a review. A PR the fix job gave up on gets the `needs-person` label. Public repos get no fix and no notes, since Claude runs on the PC.
 - **Checks** only the workflows the repo lists in `workflows`, space separated, run on the branch and after the merge, with each push release workflow that waits on one of them. A listed file without `workflow_dispatch` stops the run before the merge.
+- **Public repositories** ordinary PR checks feed a trusted merge decision; verified dependency metadata keeps major or unknown updates open for review. The merge rejects a changed head.
 - **Follow-ups** with the `CI_DISPATCH_TOKEN` Dependabot secret passed, a Release or Deploy web on `workflow_run` of Checks follows too.
 
 Spec: [shared-workflows](../specs/shared-workflows.md).

@@ -2,9 +2,8 @@ name: Merge Dependabot PRs
 
 # This repo's own Dependabot PRs go through the workflow it ships, the way each app repo calls it.
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
-  # Lint on a Dependabot branch decides the merge.
+  # Lint starts on pull_request with read-only permissions. No privileged PR trigger is needed.
+  # The trusted workflow_run path checks the exact Dependabot head before deciding a merge.
   workflow_run:
     workflows: [Lint]
     types: [completed]
