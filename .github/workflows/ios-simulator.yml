@@ -42,7 +42,7 @@ on:
         type: boolean
         default: false
       flows_gate:
-        description: A failed Maestro flow stops the upload. False lets a build that launches upload while its flows get fixed.
+        description: False allows diagnostic-only runs to continue after a failed flow. App Store uploads always require passing flows.
         type: boolean
         default: true
       marketing_version:
@@ -273,7 +273,8 @@ jobs:
             exit 1
           fi
       - name: Run the Maestro flows
-        continue-on-error: ${{ !inputs.flows_gate }}
+        id: maestro
+        continue-on-error: ${{ !inputs.flows_gate && !inputs.upload }}
         env:
           # The XCTest driver takes minutes to start in the ios-vm VM, past the 2 minute default.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
@@ -338,7 +339,7 @@ jobs:
       # A purchase needs a picture of the app selling it before App Review takes it. CI artifacts can be full, so the
       # flows' own screenshots go straight to App Store Connect.
       - name: Upload the purchase review screenshots
-        if: inputs.iap_review_shots != ''
+        if: inputs.iap_review_shots != '' && steps.maestro.outcome == 'success'
         uses: workbench-soft/ci/actions/iap-review-shots@main
         with:
           bundle_id: ${{ env.APP_ID }}
@@ -349,7 +350,7 @@ jobs:
           asc_issuer_id: ${{ secrets.ASC_API_ISSUER_ID }}
       # Runs only once the build launched and the flows passed, so a crash never reaches App Store Connect.
       - name: Upload to App Store Connect
-        if: inputs.upload
+        if: inputs.upload && steps.maestro.outcome == 'success'
         uses: workbench-soft/ci/actions/ios-upload@main
         with:
           # Composite steps run from the repo root, so the path carries app_dir.
