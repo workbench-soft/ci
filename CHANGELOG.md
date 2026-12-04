@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show bounded native network errors when an iOS flow fails, so TLS and connection failures appear beside the app logs.
+
 - Require passing Maestro flows before App Store build or purchase-screenshot uploads, even when diagnostic continuation is requested.
 
 - **Checks before merge** Lint runs on every PR; public Dependabot automation uses its completed checks, verified version metadata and an exact-head merge without a privileged PR trigger. Public jobs use hosted runners.
