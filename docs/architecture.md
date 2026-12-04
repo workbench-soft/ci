@@ -171,3 +171,12 @@ Two scripts share two formats, and `mise run test` keeps them in step.
 - **Rejected**
   - **EAS Build** its free plan caps iOS builds, and Maestro still needs a Mac.
 - **Cost to undo** medium. Each caller's `ios.yml` changes.
+
+## PR validation and public automation
+
+Lint runs ordinary PR code with read-only permissions on an isolated hosted
+runner. The public merge caller accepts only completed Lint runs on Dependabot
+branches from this repository. The reusable decision job checks the current
+head, verified dependency metadata and every listed workflow, then merges with
+an expected-head SHA. It never checks out PR code. Private callers retain their
+existing dispatch path; public callers need no privileged PR trigger.
