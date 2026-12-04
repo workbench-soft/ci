@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Approved simulator roots** optional paired CA and SHA256 secrets restore independently approved roots after each simulator erase. Strict validation precedes every import. Host probes use a temporary bundle that retains built-in public roots; the Mac's system trust stays unchanged.
+
 - Show bounded native network errors when an iOS flow fails, so TLS and connection failures appear beside the app logs.
 
 - **Hosted build tools** fresh GitHub runners reuse the mise tool cache, saved after installation and separated by selected tools. Persistent runners keep their local installs and Windows install lock; every job still runs tool installation and frozen dependency checks.

@@ -54,6 +54,12 @@ on:
         type: string
         default: ""
     secrets:
+      IOS_TRUSTED_ROOT_CERTIFICATES:
+        description: Independently approved PEM roots for a managed network; empty keeps standard simulator trust.
+        required: false
+      IOS_TRUSTED_ROOT_SHA256:
+        description: Exact SHA256 allowlist for the approved roots, obtained from the trusted administrator or host.
+        required: false
       build_env:
         description: KEY=value lines the build reads, such as EXPO_PUBLIC_FIREBASE_API_KEY. Each value gets masked.
         required: false
@@ -244,6 +250,12 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+      - name: Provision independently approved simulator roots
+        uses: workbench-soft/ci/actions/ios-trusted-root@main
+        with:
+          certificates: ${{ secrets.IOS_TRUSTED_ROOT_CERTIFICATES }}
+          sha256: ${{ secrets.IOS_TRUSTED_ROOT_SHA256 }}
+          simulator: ${{ env.SIM_UDID }}
       - name: Install and launch the app
         run: |
           app=$(find "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -n 1)

@@ -32,5 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The repo checks its own setup action, so a break shows here before it reaches the app repos.
       - uses: ./actions/setup
+      # The optional action must run without inputs on an ordinary hosted runner.
+      - uses: ./actions/ios-trusted-root
       - run: mise run lint
       - run: mise run test

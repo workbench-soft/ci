@@ -26,6 +26,7 @@ Spec: [shared-workflows](../specs/shared-workflows.md).
 - **Upload** `upload: true` sends a signed build to App Store Connect once the flows pass. Diagnostic continuation cannot bypass this gate or upload purchase screenshots after a failed flow.
 - **Purchase shots** `iap_review_shots` gives each listed in-app purchase its App Review screenshot from the flows.
 - **Diagnostics** failed flows log the app's JavaScript and native network errors. Network output is limited to its own process, the last 15 minutes and 60 lines; the flow still fails.
+- **Managed networks** optional approved-root secrets provision each freshly erased simulator and a temporary host-probe bundle. Certificate parsing, CA/self-signature/validity checks and an exact fingerprint allowlist fail closed. Both values unset keeps standard trust; partial configuration fails. See [approved roots](../specs/ios-trusted-roots.md).
 
 Spec: [ios-apps](../specs/ios-apps.md).
 
