@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Hosted build tools** fresh GitHub runners reuse the mise tool cache, saved after the custom install steps and separated by selected tools. Persistent runners keep their local installs; every job still runs tool installation and frozen dependency checks.
+
 - **Checks before merge** Lint runs on every PR; public Dependabot automation uses its completed checks, verified version metadata and an exact-head merge without a privileged PR trigger. Public jobs use hosted runners.
 
 - **Plain iPhone for the flows** the simulator job picks a plain model such as "iPhone 17 Pro" on the newest runtime that has one, any other iPhone next, the foldable iPhone Duo last, and lists the iPhones it found. It took the foldable iPhone Duo of iOS 27, whose status pill covers the top right corner, so KeepPad's Settings gear took no tap.

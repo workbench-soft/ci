@@ -18,8 +18,11 @@ runs:
       run: echo "MISE_SHIMS_DIR=$RUNNER_TEMP/mise-shims" >> "$GITHUB_ENV"
     - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       with:
-        # The tools stay on the dev machine between runs. A cache would upload them to GitHub on each run.
-        cache: false
+        # Fresh hosted runners reuse tools; persistent runners already keep their installs locally.
+        cache: ${{ runner.environment == 'github-hosted' }}
+        # Installation happens below, so save afterwards and key each selected tool set separately.
+        cache_save_post: true
+        install_args: ${{ inputs.install_args }}
         # Many runner services share one mise folder on the PC, so the steps below install the tools one job at a time.
         install: false
     - name: Install the tools, one job at a time on the PC
