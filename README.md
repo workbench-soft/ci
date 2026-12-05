@@ -79,8 +79,12 @@ configuration, strict validation and probe integration.
 
 `actions/affected` says whether a product of the repo changed since a base. A job of an unchanged product then skips. The plan sits in `specs/affected-ci.md` of the `workspace` repo.
 
+To keep the action source fixed, pin a reviewed full commit containing the
+[nested setup pin](specs/affected-pins.md). The affected action keeps its setup
+revision explicit, so a later setup merge cannot silently change that chain.
+
 ```yaml
-- uses: workbench-soft/ci/actions/affected@main
+- uses: workbench-soft/ci/actions/affected@<reviewed-full-commit-sha>
   id: affected
   with:
     since: checks # or release

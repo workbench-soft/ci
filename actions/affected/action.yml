@@ -40,7 +40,8 @@ runs:
       shell: bash
       run: |
         if [ -f pnpm-workspace.yaml ]; then echo "list=node pnpm" >> "$GITHUB_OUTPUT"; else echo "list=node" >> "$GITHUB_OUTPUT"; fi
-    - uses: workbench-soft/ci/actions/setup@main
+    # Keep a caller's reviewed affected revision tied to a reviewed setup revision.
+    - uses: workbench-soft/ci/actions/setup@8f7833be6cbcbdef665beb72c6c8d6271e860cb9
       with:
         install_args: ${{ steps.tools.outputs.list }}
         pnpm-install: "false"
