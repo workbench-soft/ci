@@ -38,7 +38,7 @@ export function decide(runs: Run[], options: Options = {}) {
     chmodSync(gh, 0o755);
     writeFileSync(trace, "");
     const result = spawnSync(
-      "bash", [new URL("./dependabot-merge-now.sh", import.meta.url).pathname],
+      "bash", ["-eo", "pipefail", "-c", readFileSync(new URL("./dependabot-merge-now.sh", import.meta.url), "utf8")],
       {
         encoding: "utf8",
         env: {
