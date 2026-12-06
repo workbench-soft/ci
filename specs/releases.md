@@ -21,7 +21,8 @@ release before, so a reader sees what changed without reading the log.
 - **`.github/scripts/next-version.sh`** picks the tag: the date, then the
   number of the release that day.
 - **`.github/scripts/release-notes.sh`** writes the notes from the commits
-  since the last tag.
+  since the last tag. A missing or invalid commit reference fails with a clear
+  error and no notes instead of producing an empty release body.
 
 ## Limits
 
@@ -52,3 +53,13 @@ The week moved the release from `workflow_run` to a push run beside Lint, then d
 
 - **Why** the 2026-11-09 commit moved Release to `workflow_run` of Lint and removed `wait-for-checks.sh`. The README, this spec and the diagram still said Release starts beside Lint.
 - **Changes** the README, `docs/architecture.md` and the top of this spec describe the `workflow_run` start.
+
+### 2026-12-06 Reject invalid release-note references
+
+- **Why** a mistyped or missing commit reference can print empty notes and exit
+  successfully because the Git log pipeline hides errors.
+- **Changes** validate the reference before generating notes. Missing arguments
+  print usage; invalid references name the requested ref and exit nonzero.
+- **Checks** test invalid references, missing arguments and valid tagged refs in
+  the existing throwaway repository.
+- **Docs** README, feature docs, user flow and changelog.
