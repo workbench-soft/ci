@@ -64,7 +64,7 @@ flowchart TD
 
 1. A PR merges into `main` with a change beyond Markdown.
 2. `Lint` runs on the PC runner. `Release` starts once it passes, and a failed Lint starts no release.
-3. `next-version.sh` reads today's tags and prints the next version, such as `2026.10.30.1`.
+3. `next-version.sh` reads today's tags and prints the next version, such as `2026.10.30.1`. If Git cannot list tags, it reports the error and stops; check the repository and retry.
 4. `release-notes.sh` groups the commits since the last tag by type. An invalid commit reference stops the script with a clear error.
 5. `gh release create` makes the tag and the release with the notes.
 

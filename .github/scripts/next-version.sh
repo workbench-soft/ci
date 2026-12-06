@@ -17,6 +17,10 @@ case $day in
     exit 1
     ;;
 esac
-git tag --list "v$day.*" | awk -F. -v day="$day" '
+if ! tags=$(git tag --list "v$day.*"); then
+  echo "next-version.sh: cannot read release tags; run from a valid Git repository and retry." >&2
+  exit 1
+fi
+printf '%s\n' "$tags" | awk -F. -v day="$day" '
   { if ($4 + 0 > last) last = $4 + 0 }
   END { print day "." last + 1 }'
