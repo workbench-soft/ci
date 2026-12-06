@@ -3,13 +3,13 @@ import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
 
 const workflow = readFileSync(".github/workflows/dependabot-auto-merge.yml", "utf8");
-const policy = workflow
+const mergeScript = readFileSync("scripts/dependabot-merge-now.sh", "utf8");
+const policy = mergeScript
   .split("# dependency-policy-start:")[1]!
   .split("\n")
   .slice(1)
   .join("\n")
-  .split("# dependency-policy-end")[0]!
-  .replace(/^ {10}/gm, "");
+  .split("# dependency-policy-end")[0]!;
 const commit = (type: string, login = "dependabot[bot]", verified = true) => ({
   author: { login },
   commit: {
@@ -64,5 +64,8 @@ test("public PR validation does not require a privileged PR trigger", () => {
   expect(readFileSync(".github/workflows/merge-dependabot.yml", "utf8")).not.toMatch(
     /^  pull_request_target:/m,
   );
-  expect(workflow).toContain('-f sha="$SHA"');
+  expect(mergeScript).toContain('-f sha="$SHA"');
+  expect(workflow).not.toContain("pull_request_target");
+  expect(workflow).not.toContain("gh pr checks");
+  expect(readFileSync(".github/workflows/dependabot-ready.yml", "utf8")).toMatch(/^  pull_request:/m);
 });
