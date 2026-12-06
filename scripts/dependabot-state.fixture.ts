@@ -1,13 +1,26 @@
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync, chmodSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+  chmodSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
 
 type Run = { id: number; status: string; conclusion: string | null; head_branch?: string };
 type Options = {
-  head?: string; major?: boolean; allowMajor?: boolean; labels?: string[];
-  unsigned?: boolean; unclassified?: boolean; human?: boolean;
-  dispatchable?: boolean; rejectMerge?: boolean;
+  head?: string;
+  major?: boolean;
+  allowMajor?: boolean;
+  labels?: string[];
+  unsigned?: boolean;
+  unclassified?: boolean;
+  human?: boolean;
+  dispatchable?: boolean;
+  rejectMerge?: boolean;
 };
 export function decide(runs: Run[], options: Options = {}) {
   const dir = mkdtempSync(join(tmpdir(), "dependency-state-"));
@@ -16,20 +29,26 @@ export function decide(runs: Run[], options: Options = {}) {
   const bot = options.human ? "a-person" : "dependabot[bot]";
   const update = options.unclassified ? "unknown" : options.major ? "major" : "patch";
   const fixture = {
-    prs: [{
-      number: 42, user: { login: "dependabot[bot]" },
-      head: { sha: options.head ?? "tested", repo: { full_name: "fixture/repo" } },
-      base: { ref: "main" },
-    }],
-    commits: [{
-      author: { login: bot },
-      commit: {
-        verification: { verified: !options.unsigned },
-        message: "Bump package\n  update-type: version-update:semver-" + update,
+    prs: [
+      {
+        number: 42,
+        user: { login: "dependabot[bot]" },
+        head: { sha: options.head ?? "tested", repo: { full_name: "fixture/repo" } },
+        base: { ref: "main" },
       },
-    }],
+    ],
+    commits: [
+      {
+        author: { login: bot },
+        commit: {
+          verification: { verified: !options.unsigned },
+          message: "Bump package\n  update-type: version-update:semver-" + update,
+        },
+      },
+    ],
     labels: { labels: (options.labels ?? []).map((name) => ({ name })) },
-    runs, dispatchable: options.dispatchable !== false,
+    runs,
+    dispatchable: options.dispatchable !== false,
     rejectMerge: !!options.rejectMerge,
   };
   const gh = join(dir, "gh");
@@ -38,23 +57,30 @@ export function decide(runs: Run[], options: Options = {}) {
     chmodSync(gh, 0o755);
     writeFileSync(trace, "");
     const result = spawnSync(
-      "bash", ["-eo", "pipefail", "-c", readFileSync(new URL("./dependabot-merge-now.sh", import.meta.url), "utf8")],
+      "bash",
+      ["-eo", "pipefail", "-c", readFileSync(new URL("./dependabot-merge-now.sh", import.meta.url), "utf8")],
       {
         encoding: "utf8",
         env: {
           ...process.env,
           PATH: dir + ":" + process.env.PATH,
           DEPENDENCY_FIXTURE: JSON.stringify(fixture),
-          GH_TRACE: trace, GH_TOKEN: "fixture-token",
-          GH_REPO: "fixture/repo", GITHUB_REPOSITORY_OWNER: "fixture",
-          BRANCH: branch, ALLOW_MAJOR: String(!!options.allowMajor),
-          WORKFLOWS: "lint.yml", DISPATCH_TOKEN: "fixture-token",
+          GH_TRACE: trace,
+          GH_TOKEN: "fixture-token",
+          GH_REPO: "fixture/repo",
+          GITHUB_REPOSITORY_OWNER: "fixture",
+          BRANCH: branch,
+          ALLOW_MAJOR: String(!!options.allowMajor),
+          WORKFLOWS: "lint.yml",
+          DISPATCH_TOKEN: "fixture-token",
         },
       },
     );
     return {
-      status: result.status, error: result.stderr,
-      output: result.stdout, trace: readFileSync(trace, "utf8"),
+      status: result.status,
+      error: result.stderr,
+      output: result.stdout,
+      trace: readFileSync(trace, "utf8"),
     };
   } finally {
     rmSync(dir, { recursive: true, force: true });
