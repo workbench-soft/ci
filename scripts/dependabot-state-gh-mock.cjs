@@ -6,9 +6,7 @@ const data = JSON.parse(process.env.DEPENDENCY_FIXTURE);
 const trace = (action) => appendFileSync(process.env.GH_TRACE, action + "\n");
 
 if (args[0] === "workflow" && args[1] === "view") {
-  process.stdout.write(
-    data.dispatchable ? "on:\n  workflow_dispatch:\n" : "on:\n  push:\n",
-  );
+  process.stdout.write(data.dispatchable ? "on:\n  workflow_dispatch:\n" : "on:\n  push:\n");
   process.exit(0);
 }
 if (args[0] === "workflow" && args[1] === "run") {
