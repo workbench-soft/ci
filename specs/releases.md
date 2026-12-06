@@ -21,7 +21,8 @@ release before, so a reader sees what changed without reading the log.
 - **`.github/scripts/next-version.sh`** picks the tag: the date, then the
   number of the release that day. If Git cannot list the tags, it fails
   with a clear error and prints no version. A repository with no matching
-  tags still starts at 1.
+  tags still starts at 1. Only tags of the form `v<date>.<number>` count;
+  preview tags and tags with extra components do not change the next number.
 - **`.github/scripts/release-notes.sh`** writes the notes from the commits
   since the last tag. A missing or invalid commit reference fails with a clear
   error and no notes instead of producing an empty release body.
@@ -75,3 +76,10 @@ The week moved the release from `workflow_run` to a push run beside Lint, then d
   nonzero and prints no version. An empty successful lookup still selects 1,
   and existing numeric tags retain their ordering.
 - **Docs** README, feature docs, architecture, user flow and changelog.
+
+### 2026-12-06 Count only numeric daily release tags
+
+- **Why** a preview or extra-component tag can be interpreted as a high
+  release number by numeric coercion, making published versions jump.
+- **Checks** mixed numeric and nonrelease tags retain the next numeric
+  version; nonrelease tags alone still yield 1.

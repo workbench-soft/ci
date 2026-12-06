@@ -205,7 +205,8 @@ A push to `main` that passes Lint gets a release, such as `v2026.10.30.1`.
 Release starts on `workflow_run` once Lint passes, so no job holds a runner
 while it waits. A run by hand publishes only when Lint of the commit passed.
 If Git cannot list the release tags, version selection stops with an error
-rather than guessing the first version of the day. Its notes list the commits
+rather than guessing the first version of the day. Preview tags and tags with
+extra components do not count as daily releases. Its notes list the commits
 since the release before. If a commit reference is invalid, the notes script
 stops with an error rather than printing empty notes. The repos keep calling
 `@main`, so a release changes no repo by itself. To hold back changes from here,
