@@ -75,3 +75,19 @@ mkdir "$tmp/broken-history"
   test ! -s "$tmp/actual"
   grep -F 'cannot read commit history; check the Git checkout and retry' "$tmp/error" >/dev/null
 )
+
+# Shallow history must not silently omit earlier changes.
+git clone -q --depth 1 --no-local "$tmp" "$tmp/shallow"
+(
+  cd "$tmp/shallow"
+  if "$scripts/release-notes.sh" "v$day.1" >"$tmp/actual" 2>"$tmp/error"; then
+    echo 'release-notes.sh accepted shallow history'
+    exit 1
+  fi
+  test ! -s "$tmp/actual"
+  grep -F 'git fetch --unshallow --tags' "$tmp/error" >/dev/null
+  git fetch -q --unshallow --tags
+  "$scripts/release-notes.sh" "v$day.1" >"$tmp/actual"
+  grep -F 'Preview work' "$tmp/actual" >/dev/null
+  grep -F 'Final work' "$tmp/actual" >/dev/null
+)
