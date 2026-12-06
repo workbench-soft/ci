@@ -24,4 +24,3 @@ grep -F 'Usage: release-notes.sh' "$tmp/error" >/dev/null
 # An existing tagged commit remains a supported input.
 "$scripts/release-notes.sh" "v$day.10" "v$day.10" >"$tmp/actual"
 grep -F '## New' "$tmp/actual" >/dev/null
-

@@ -1,6 +1,5 @@
 #!/bin/sh
 # Checks next-version.sh and release-notes.sh against a throwaway git repo.
-#   test-release.sh    prints "ok", or the first wrong output and exits 1
 set -eu
 
 scripts=$(cd "$(dirname "$0")" && pwd)
