@@ -50,7 +50,7 @@ Spec: [shared-workflows](../specs/shared-workflows.md).
 
 ## Releases
 
-- **What it gives** a tagged release such as `v2026.10.30.1` after a push to `main` passes `Lint` and changes more than Markdown and docs since the last tag. Its notes list the commits since the release before. Invalid commit references fail with a clear error and no notes. A failed tag lookup stops version selection instead of guessing a version.
+- **What it gives** a tagged release such as `v2026.10.30.1` after a push to `main` passes `Lint` and changes more than Markdown and docs since the last tag. Its notes list the commits since the release before. Invalid commit references fail with a clear error and no notes. A failed tag lookup stops version selection instead of guessing a version. Preview and extra-component tags do not count toward the next daily version.
 - **Where** the [Releases page](https://github.com/workbench-soft/ci/releases).
 - **Limits** notes only, with no files to download. Two releases that pick the same version side by side: the later one fails, and the next push ships its commits.
 

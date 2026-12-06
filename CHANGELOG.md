@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Release numbering** preview tags and tags with extra components no longer make the daily release number jump.
+
 - **Release version** a failed Git tag lookup now stops version selection with a clear error and no version, rather than guessing the first release of the day.
 
 - **Release notes** a missing argument or invalid commit reference now stops note generation with a clear error and no output.

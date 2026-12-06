@@ -22,5 +22,5 @@ if ! tags=$(git tag --list "v$day.*"); then
   exit 1
 fi
 printf '%s\n' "$tags" | awk -F. -v day="$day" '
-  { if ($4 + 0 > last) last = $4 + 0 }
+  NF == 4 && $4 ~ /^[0-9]+$/ { if ($4 + 0 > last) last = $4 + 0 }
   END { print day "." last + 1 }'

@@ -32,3 +32,10 @@ if GIT_DIR="$tmp/missing-git-dir" "$scripts/next-version.sh" >"$tmp/actual" 2>"$
 fi
 test ! -s "$tmp/actual"
 grep -F 'cannot read release tags' "$tmp/error" >/dev/null
+
+# Preview and extra-component tags are not daily release numbers.
+git tag "v$day.999-preview"
+git tag "v$day.1000.extra"
+test "$("$scripts/next-version.sh")" = "$day.11"
+git tag -d "v$day.1" "v$day.9" "v$day.10" >/dev/null
+test "$("$scripts/next-version.sh")" = "$day.1"
