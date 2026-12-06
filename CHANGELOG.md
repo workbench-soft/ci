@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Release notes** a missing argument or invalid commit reference now stops note generation with a clear error and no output.
+
 - **Dependabot main-first** verified bot PRs now request an SHA-guarded merge immediately after a read-only readiness event without waiting for optional PR checks. Main CI/AutoHeal and protected release jobs run afterward; bot signatures and GitHub-required protections remain enforced.
 
 - **Approved simulator roots** optional paired CA and SHA256 secrets restore independently approved roots after each simulator erase. Strict validation precedes every import. Host probes use a temporary bundle that retains built-in public roots; the Mac's system trust stays unchanged.

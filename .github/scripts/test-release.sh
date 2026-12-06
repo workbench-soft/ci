@@ -1,6 +1,5 @@
 #!/bin/sh
 # Checks next-version.sh and release-notes.sh against a throwaway git repo.
-#   test-release.sh    prints "ok", or the first wrong output and exits 1
 set -eu
 
 scripts=$(cd "$(dirname "$0")" && pwd)
@@ -26,7 +25,8 @@ commit() {
 # The expected text on stdin, the command in the arguments. The short SHAs differ on each run.
 expect() {
   cat >"$tmp/expected"
-  "$@" | sed 's/ ([0-9a-f]*)$//' >"$tmp/actual" || true
+  "$@" >"$tmp/raw"
+  sed 's/ ([0-9a-f]*)$//' "$tmp/raw" >"$tmp/actual"
   if ! diff -u "$tmp/expected" "$tmp/actual"; then
     echo "wrong output from: $*"
     exit 1
@@ -96,4 +96,5 @@ expect "$scripts/next-version.sh" <<EOF
 $day.11
 EOF
 
+sh "$scripts/test-release-input.sh" "$scripts" "$tmp" "$day"
 echo ok
