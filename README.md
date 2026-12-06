@@ -8,7 +8,7 @@ Shared GitHub Actions steps for the workbench-soft repos. A fix here reaches eac
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `actions/setup`                               | Installs the tools from `mise.toml` and runs `pnpm install --frozen-lockfile`, copying packages on Windows   |
 | `.github/workflows/dependabot-auto-merge.yml` | Verifies signed bot commits, requests immediate merge and dispatches main Checks; major updates can be gated |
-| `.github/workflows/merge-dependabot.yml`      | Calls that workflow for this repo's own Dependabot PRs, after a read-only readiness event                               |
+| `.github/workflows/merge-dependabot.yml`      | Calls that workflow for this repo's own Dependabot PRs, after a read-only readiness event                    |
 | `scripts/ios-check.ts`                        | Lists each Android only piece of an app with no iOS plan, and fails on one missing from `ios-check.json`     |
 | `actions/affected`                            | Says whether a product changed since its last green run or release, so CI skips the jobs of an unchanged one |
 | `actions/ios-check`                           | Runs `ios-check.ts` in a job of the app repo                                                                 |
