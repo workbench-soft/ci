@@ -67,5 +67,7 @@ test("public PR validation does not require a privileged PR trigger", () => {
   expect(mergeScript).toContain('-f sha="$SHA"');
   expect(workflow).not.toContain("pull_request_target");
   expect(workflow).not.toContain("gh pr checks");
-  expect(readFileSync(".github/workflows/dependabot-ready.yml", "utf8")).toMatch(/^  pull_request:/m);
+  expect(readFileSync(".github/workflows/dependabot-ready.yml", "utf8")).toMatch(
+    /^  pull_request:/m,
+  );
 });
