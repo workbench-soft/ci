@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Release notes** unreadable Git history now stops note generation with recovery advice instead of silently publishing empty notes.
+
 - **Release notes** preview tags and tags with extra components no longer hide unreleased commits from the next stable release.
 
 - **Release numbering** preview tags and tags with extra components no longer make the daily release number jump.
