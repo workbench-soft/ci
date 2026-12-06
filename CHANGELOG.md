@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Release notes** shallow checkouts now stop with instructions to fetch full history instead of silently omitting earlier commits.
+
 - **Release notes** unreadable Git history now stops note generation with recovery advice instead of silently publishing empty notes.
 
 - **Release notes** preview tags and tags with extra components no longer hide unreleased commits from the next stable release.

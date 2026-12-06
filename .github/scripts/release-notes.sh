@@ -15,6 +15,14 @@ if ! commit=$(git rev-parse --verify --end-of-options "$ref^{commit}" 2>/dev/nul
   exit 1
 fi
 ref=$commit
+if ! shallow=$(git rev-parse --is-shallow-repository); then
+  echo 'release-notes.sh: cannot inspect Git history; check the checkout and retry.' >&2
+  exit 1
+fi
+if [ "$shallow" = true ]; then
+  echo 'release-notes.sh: shallow checkout; run git fetch --unshallow --tags and retry.' >&2
+  exit 1
+fi
 # Match the same numeric date-tag format as next-version.sh.
 date_tag='v[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9][0-9].'
 previous=$(git describe --tags --abbrev=0 --match "${date_tag}[0-9]*" \

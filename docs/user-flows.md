@@ -65,7 +65,7 @@ flowchart TD
 1. A PR merges into `main` with a change beyond Markdown.
 2. `Lint` runs on the PC runner. `Release` starts once it passes, and a failed Lint starts no release.
 3. `next-version.sh` reads today's tags and prints the next version, such as `2026.10.30.1`. Preview and extra-component tags do not affect the number. If Git cannot list tags, it reports the error and stops; check the repository and retry.
-4. `release-notes.sh` groups the commits since the last numeric date tag by type. Preview tags never hide changes. An invalid commit reference or unreadable Git history stops the script with a clear error; check the checkout and retry.
+4. `release-notes.sh` groups the commits since the last numeric date tag by type. Preview tags never hide changes. An invalid commit reference or unreadable Git history stops the script with a clear error; check the checkout and retry. For a shallow checkout, run `git fetch --unshallow --tags` and retry.
 5. `gh release create` makes the tag and the release with the notes.
 
 ```mermaid
