@@ -27,7 +27,8 @@ release before, so a reader sees what changed without reading the log.
   since the last tag. A missing or invalid commit reference fails with a clear
   error and no notes instead of producing an empty release body. Only numeric
   date tags qualify as the previous release; preview and extra-component tags
-  never hide unreleased commits.
+  never hide unreleased commits. If Git cannot read the commit history, stop
+  with an error and recovery advice instead of publishing empty notes.
 
 ## Limits
 
@@ -91,3 +92,9 @@ The week moved the release from `workflow_run` to a push run beside Lint, then d
 - **Why** the previous-release lookup accepted preview and extra-component tags, hiding unreleased changes from the next stable release.
 - **Changes** use the same numeric date-tag format for notes and version selection. With no stable tag, list the whole history.
 - **Checks** a preview between stable releases and a history with only preview tags both retain all unreleased commits.
+
+### 2026-12-06 Stop if release history cannot be read
+
+- **Why** a valid HEAD can have missing ancestors; the log pipeline previously hid Git failures and produced empty notes successfully.
+- **Changes** read the release range once and check the Git exit status before formatting notes. Report a history error and advise checking the checkout and retrying.
+- **Checks** remove a parent object from a throwaway Git repository and verify that notes fail with no output. The existing successful release-note cases retain their output.
