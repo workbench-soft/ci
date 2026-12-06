@@ -21,15 +21,26 @@ previous=$(git describe --tags --abbrev=0 --match "${date_tag}[0-9]*" \
   --exclude "${date_tag}*[!0-9]*" "$ref^" 2>/dev/null || true)
 range=${previous:+$previous..}$ref
 
+history_error() {
+  echo 'release-notes.sh: cannot read commit history; check the Git checkout and retry.' >&2
+  exit 1
+}
+
+# Check the history before writing any notes, and reuse it for each section.
+history=$(git log --reverse --no-merges --format='%H %s' "$range") || history_error
+
 commits() {
-  git log --reverse --no-merges --format='%H %s' "$range" | grep -E "$1" | cut -d' ' -f1 || true
+  printf '%s\n' "$history" | grep -E "$1" | cut -d' ' -f1 || true
 }
 
 # The subject minus its type, then the first paragraph of the body. Later paragraphs are for developers.
 note() {
-  git log -1 --format='%s' "$1" | sed -E 's/^[a-z]+(\([^)]*\))?!?: //' |
-    awk -v sha="$(git rev-parse --short "$1")" '{ print "- " toupper(substr($0, 1, 1)) substr($0, 2) " (" sha ")" }'
-  git log -1 --format='%b' "$1" | awk '
+  subject=$(git log -1 --format='%s' "$1") || history_error
+  short=$(git rev-parse --short "$1") || history_error
+  body=$(git log -1 --format='%b' "$1") || history_error
+  printf '%s\n' "$subject" | sed -E 's/^[a-z]+(\([^)]*\))?!?: //' |
+    awk -v sha="$short" '{ print "- " toupper(substr($0, 1, 1)) substr($0, 2) " (" sha ")" }'
+  printf '%s\n' "$body" | awk '
     tolower($0) ~ /^(co-authored-by|signed-off-by):/ { next }
     /^[[:space:]]*$/ { if (seen) exit; next }
     { seen = 1; print "  " $0 }'
@@ -47,7 +58,7 @@ section 'New' '^[0-9a-f]+ feat(\([^)]*\))?!?: '
 section 'Fixes' '^[0-9a-f]+ fix(\([^)]*\))?!?: '
 section 'Faster' '^[0-9a-f]+ perf(\([^)]*\))?!?: '
 
-others=$(git log --reverse --no-merges --format='%H %s' "$range" |
+others=$(printf '%s\n' "$history" |
   grep -vE '^[0-9a-f]+ (feat|fix|perf)(\([^)]*\))?!?: ' | cut -d' ' -f2- || true)
 if [ -n "$others" ]; then
   printf '<details><summary>Other changes</summary>\n\n'

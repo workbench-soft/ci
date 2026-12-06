@@ -55,3 +55,23 @@ if grep -F "Full Changelog" "$tmp/actual" >/dev/null; then
   echo "release-notes.sh selected a nonrelease tag"
   exit 1
 fi
+
+# A valid HEAD with a missing parent must not look like an empty successful history.
+mkdir "$tmp/broken-history"
+(
+  cd "$tmp/broken-history"
+  git init -q -b main
+  git -c gc.auto=0 commit -q --allow-empty -m 'feat: initial work'
+  parent=$(git rev-parse HEAD)
+  git -c gc.auto=0 commit -q --allow-empty -m 'fix: later work'
+  prefix=$(printf '%s' "$parent" | cut -c1-2)
+  suffix=$(printf '%s' "$parent" | cut -c3-)
+  mv ".git/objects/$prefix/$suffix" "$tmp/missing-parent"
+  git rev-parse --verify 'HEAD^{commit}' >/dev/null
+  if "$scripts/release-notes.sh" "v$day.1" >"$tmp/actual" 2>"$tmp/error"; then
+    echo 'release-notes.sh accepted unreadable history'
+    exit 1
+  fi
+  test ! -s "$tmp/actual"
+  grep -F 'cannot read commit history; check the Git checkout and retry' "$tmp/error" >/dev/null
+)
