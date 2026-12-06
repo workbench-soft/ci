@@ -21,6 +21,14 @@ if ! tags=$(git tag --list "v$day.*"); then
   echo "next-version.sh: cannot read release tags; run from a valid Git repository and retry." >&2
   exit 1
 fi
+if ! shallow=$(git rev-parse --is-shallow-repository); then
+  echo 'next-version.sh: cannot inspect Git history; check the checkout and retry.' >&2
+  exit 1
+fi
+if [ "$shallow" = true ]; then
+  echo 'next-version.sh: shallow checkout; run git fetch --unshallow --tags and retry.' >&2
+  exit 1
+fi
 printf '%s\n' "$tags" | awk -F. -v day="$day" '
   NF == 4 && $4 ~ /^[0-9]+$/ { if ($4 + 0 > last) last = $4 + 0 }
   END { print day "." last + 1 }'

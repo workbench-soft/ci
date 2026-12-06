@@ -23,6 +23,8 @@ release before, so a reader sees what changed without reading the log.
   with a clear error and prints no version. A repository with no matching
   tags still starts at 1. Only tags of the form `v<date>.<number>` count;
   preview tags and tags with extra components do not change the next number.
+  A shallow checkout cannot determine the next number reliably and stops
+  with instructions to fetch full history and tags.
 - **`.github/scripts/release-notes.sh`** writes the notes from the commits
   since the last tag. A missing or invalid commit reference fails with a clear
   error and no notes instead of producing an empty release body. Only numeric
@@ -107,3 +109,13 @@ The week moved the release from `workflow_run` to a push run beside Lint, then d
   fetch the full history. Full checkouts keep the existing output.
 - **Checks** clone a tagged test repository at depth one, verify that notes
   fail without output, then fetch the full history and verify the notes.
+
+### 2026-12-07 Reject incomplete history when choosing a version
+
+- **Why** a shallow clone can miss today's existing tags and propose a
+  version that is already taken.
+- **Changes** reject shallow history with the same recovery instructions as
+  the notes script. Preserve the existing tag lookup error and full-clone behavior.
+- **Checks** clone a repository with a numeric tag at depth one, check for
+  a nonzero exit and no version, fetch full history and tags, then check the
+  next numeric version.
