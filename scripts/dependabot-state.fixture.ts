@@ -1,11 +1,11 @@
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   copyFileSync,
   mkdtempSync,
   readFileSync,
   rmSync,
   writeFileSync,
-  chmodSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -56,9 +56,10 @@ export function decide(runs: Run[], options: Options = {}) {
     copyFileSync(new URL("./dependabot-state-gh-mock.cjs", import.meta.url), gh);
     chmodSync(gh, 0o755);
     writeFileSync(trace, "");
+    const script = readFileSync(new URL("./dependabot-merge-now.sh", import.meta.url), "utf8");
     const result = spawnSync(
       "bash",
-      ["-eo", "pipefail", "-c", readFileSync(new URL("./dependabot-merge-now.sh", import.meta.url), "utf8")],
+      ["-eo", "pipefail", "-c", script],
       {
         encoding: "utf8",
         env: {
