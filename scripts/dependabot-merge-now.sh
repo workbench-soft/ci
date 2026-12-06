@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+say() { echo "$1"; }
+pr=$(gh api "repos/$GH_REPO/pulls?head=$GITHUB_REPOSITORY_OWNER:$BRANCH&state=open" |
+  jq -r --arg repo "$GH_REPO" '[.[] | select(
+    .user.login == "dependabot[bot]" and .head.repo.full_name == $repo
+  )][0] | if . == null then "" else "\(.number) \(.head.sha) \(.base.ref)" end')
+[ -n "$pr" ] || { say "No eligible open Dependabot PR." stop; exit 0; }
+read -r number SHA BASE <<< "$pr"
+commits=$(gh api "repos/$GH_REPO/pulls/$number/commits?per_page=100")
+# dependency-policy-start: signed bot metadata is always required.
+if ! jq -e 'length > 0 and length < 100 and all(.[];
+  (.author.login == "dependabot[bot]" and .commit.verification.verified == true and
+    (.commit.message | test("(?m)^  update-type: version-update:semver-(major|minor|patch)$"))) or
+  (.author.login == "github-actions[bot]" and (.commit.message | contains("[dependabot-fix]"))))'   <<< "$commits" >/dev/null; then
+  say "Unverified or unclassified commits require review." stop
+  exit 0
+fi
+types=$(jq -r '.[] | select(.author.login == "dependabot[bot]") | .commit.message' <<< "$commits" |
+  sed -nE 's/^  update-type: (version-update:semver-(major|minor|patch))$/\1/p')
+if [ -z "$types" ] || { [ "$ALLOW_MAJOR" != true ] && grep -qx 'version-update:semver-major' <<< "$types"; }; then
+  say "Major or missing version metadata requires review." stop
+  exit 0
+fi
+# dependency-policy-end
+labels=$(gh pr view "$number" --json labels --jq '[.labels[].name] | join(" ")')
+case " $labels " in *" needs-person "*) say "PR #$number needs a decision." stop; exit 0 ;; esac
+# Ensure post-merge validation and publication can start without PR-branch CI.
+active=$(gh api "repos/$GH_REPO/actions/workflows?per_page=100"   --jq '.workflows[] | select(.state == "active") | .path | select(startswith(".github/workflows/")) | ltrimstr(".github/workflows/")')
+for paired in $active; do
+  yaml=$(gh workflow view "$paired" --ref "$BASE" --yaml) || continue
+  grep -Eq '^  push:' <<< "$yaml" || continue
+  grep -Eq "wait-for-checks.sh|release-gate.sh" <<< "$yaml" || continue
+  check=$(sed -nE 's/^[[:space:]]*CHECKS_WORKFLOW:[[:space:]]*([^[:space:]]+).*$/\1/p' <<< "$yaml" | tr -d '\042\047' | head -n 1)
+  case " $WORKFLOWS " in *" ${check:-checks.yml} "*) ;; *) continue ;; esac
+  case " $WORKFLOWS " in *" $paired "*) ;; *) WORKFLOWS="$WORKFLOWS $paired" ;; esac
+done
+for workflow in $WORKFLOWS; do
+  if ! gh workflow view "$workflow" --ref "$BASE" --yaml |
+    grep -Eq '^[[:space:]]*workflow_dispatch:'; then
+    echo "::error::$workflow cannot dispatch post-merge; leave PR safe."
+    exit 1
+  fi
+done
+# GitHub rejects stale heads and any mandatory branch protection.
+gh api --method PUT "repos/$GH_REPO/pulls/$number/merge"   -f merge_method=squash -f sha="$SHA" >/dev/null
+echo "Merged #$number at head $SHA without waiting for optional branch CI."
+if [ -z "$DISPATCH_TOKEN" ]; then
+  echo "::warning::No dispatch_token; downstream workflow_run releases may not trigger."
+  DISPATCH_TOKEN=$GH_TOKEN
+fi
+for workflow in $WORKFLOWS; do
+  GH_TOKEN=$DISPATCH_TOKEN gh workflow run "$workflow" --ref "$BASE"
+done

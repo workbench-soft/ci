@@ -7,8 +7,8 @@ Shared GitHub Actions steps for the workbench-soft repos. A fix here reaches eac
 | Path                                          | What it does                                                                                                 |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `actions/setup`                               | Installs the tools from `mise.toml` and runs `pnpm install --frozen-lockfile`, copying packages on Windows   |
-| `.github/workflows/dependabot-auto-merge.yml` | Tests a Dependabot PR on its branch, lets Claude fix it, merges it once green. A major update waits          |
-| `.github/workflows/merge-dependabot.yml`      | Calls that workflow for this repo's own Dependabot PRs, with Lint as the check                               |
+| `.github/workflows/dependabot-auto-merge.yml` | Verifies signed bot commits, requests immediate merge and dispatches main Checks; major updates can be gated |
+| `.github/workflows/merge-dependabot.yml`      | Calls that workflow for this repo's own Dependabot PRs, after a read-only readiness event                               |
 | `scripts/ios-check.ts`                        | Lists each Android only piece of an app with no iOS plan, and fails on one missing from `ios-check.json`     |
 | `actions/affected`                            | Says whether a product changed since its last green run or release, so CI skips the jobs of an unchanged one |
 | `actions/ios-check`                           | Runs `ios-check.ts` in a job of the app repo                                                                 |
@@ -37,14 +37,14 @@ calls `mise install` and uses the frozen pnpm lockfile, so an empty cache remain
 a supported build path. Self-hosted runners keep using their local installs
 without downloading or uploading a GitHub cache.
 
-The repo's `dependabot-auto-merge.yml`:
+Install `.github/workflows/dependabot-ready.yml` from this repository in each caller.
+It uses a read-only `pull_request` event and executes no PR code. Then call
+the shared merge workflow on its completed event:
 
 ```yaml
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
-  workflow_run: # the checks on the branch decide the merge
-    workflows: [Checks] # the name: of each file in workflows
+  workflow_run:
+    workflows: [Dependabot ready]
     types: [completed]
     branches: ["dependabot/**"]
 permissions:
@@ -55,18 +55,16 @@ jobs:
   merge:
     uses: workbench-soft/ci/.github/workflows/dependabot-auto-merge.yml@main
     with:
-      workflows: checks.yml # run on the branch, then on main after the merge
-      allow_major: false # optional
-      fix: true # optional, Claude fixes red checks on the PC runner
+      workflows: checks.yml # dispatch on main after guarded merge
+      allow_major: false # optional major-update security gate
     secrets:
       dispatch_token: ${{ secrets.CI_DISPATCH_TOKEN }}
-      claude_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }} # optional, from claude setup-token
 ```
 
-- **List the checks** a token merge starts no push run. The shared workflow also dispatches each push release workflow whose publication guard names one of those checks.
-- **Claude** the notes and the fix run on the PC runner, under the Claude subscription. `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` lasts a year, and without it the PC login ends after a few weeks. A public repo skips both jobs. `scripts/person-steps/dependabot-ai-secrets.ps1` makes the token and sets both secrets in each calling repo.
-- **Dispatch token** the Dependabot and Actions secret `CI_DISPATCH_TOKEN` of each calling repo starts the listed workflows, so a Release or Deploy web on `workflow_run` follows them. Without it the workflow token starts them, and GitHub fires no `workflow_run` for such a run.
-- **`workflow_dispatch`** each file in `workflows` needs this trigger. Without it the run fails before the merge and names the file, and the PR stays open.
+- **Immediate merge** the privileged job verifies the signed Dependabot commit metadata and current SHA, then asks GitHub to merge without waiting for optional branch checks.
+- **Safety** the privileged job reads a trusted script from `workbench-soft/ci` main; it never executes PR code. Major, unclassified or unsigned changes require review; GitHub-required protections still apply.
+- **Checks** after the merge, the workflow dispatches the listed main checks and their paired release or deploy workflows. The `CI_DISPATCH_TOKEN` starts downstream `workflow_run` publication; with only `GITHUB_TOKEN`, publication may remain blocked.
+- **Prerequisite** each listed check workflow must support `workflow_dispatch`. Missing triggers prevent merging rather than publishing an unverified build.
 
 ## Approved iOS roots
 
@@ -177,23 +175,21 @@ jobs:
 - **Extras** `mapping_file` sends the R8 mapping. `changes_not_sent_for_review: "true"` uploads without a review request, for an app Play won't send on its own.
 - **Release** the upload goes out with `status: completed`, so a `production` track release starts at once.
 
-## Checks before merge
+## Main-first checks and protected publication
 
-Every code change runs its checks on a pull request and again on the default
-branch. Agents verify the current PR revision before merging and check the
-resulting main build. Local checks catch problems sooner; the PR run verifies
-the merge in the runner environment.
+Every agent MUST request merge as soon as a PR is ready, without waiting for
+optional PR-branch CI. The exact current head SHA and GitHub-required checks,
+reviews and security protections still apply. Main Checks and AutoHeal perform
+validation after merging, and agents repair failures before claiming delivery.
 
-Public repositories use hosted runners with read-only permissions for PR code.
-Private repositories admit only same-repository PRs to self-hosted runners.
-Release and deploy steps remain restricted to the default branch and to a
-commit whose required checks passed.
+Public PR workflows remain read-only on hosted runners; self-hosted private
+checks admit only trusted same-repository code. Release and deploy publication
+MUST wait for successful checks of the merged revision.
 
-This public repository starts Lint with `pull_request`. Its Dependabot merge
-workflow starts only after Lint through `workflow_run`, so it needs no
-`pull_request_target` policy exception. It reads verified Dependabot commit
-metadata, leaves major or unclassified updates for review, and submits the
-merge with the exact tested head SHA. The privileged job checks out no PR code.
+Dependabot readiness is checked on a non-privileged `pull_request` event.
+The privileged `workflow_run` validates the bot's signed commits, excludes
+unclassified changes, and requests an SHA-guarded merge without running PR
+code or waiting for branch CI. Main checks start after merge.
 
 ## Test a change
 
