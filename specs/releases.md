@@ -98,3 +98,12 @@ The week moved the release from `workflow_run` to a push run beside Lint, then d
 - **Why** a valid HEAD can have missing ancestors; the log pipeline previously hid Git failures and produced empty notes successfully.
 - **Changes** read the release range once and check the Git exit status before formatting notes. Report a history error and advise checking the checkout and retrying.
 - **Checks** remove a parent object from a throwaway Git repository and verify that notes fail with no output. The existing successful release-note cases retain their output.
+
+### 2026-12-07 Reject incomplete shallow history
+
+- **Why** a shallow checkout can successfully read only its newest commits,
+  silently omitting changes and the previous release tag from the notes.
+- **Changes** reject shallow history before printing notes and explain how to
+  fetch the full history. Full checkouts keep the existing output.
+- **Checks** clone a tagged test repository at depth one, verify that notes
+  fail without output, then fetch the full history and verify the notes.
