@@ -210,7 +210,8 @@ extra components do not count as daily releases. Its notes list the commits
 since the previous numeric date tag; preview and extra-component tags do not
 hide unreleased changes. If a commit reference is invalid or Git cannot read
 its history, the notes script stops with an error rather than publishing empty notes.
-Shallow checkouts also stop with instructions to fetch full history before retrying.
+Both version selection and release notes reject shallow checkouts and explain
+how to fetch full history and tags before retrying.
 The repos keep calling
 `@main`, so a release changes no repo by itself. To hold back changes from here,
 a repo can pin a tag in place of `@main`.

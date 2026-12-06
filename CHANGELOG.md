@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Release numbering** shallow checkouts now stop with recovery instructions instead of guessing a version when earlier tags are missing.
+
 - **Release notes** shallow checkouts now stop with instructions to fetch full history instead of silently omitting earlier commits.
 
 - **Release notes** unreadable Git history now stops note generation with recovery advice instead of silently publishing empty notes.
