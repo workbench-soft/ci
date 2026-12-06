@@ -19,7 +19,7 @@ release before, so a reader sees what changed without reading the log.
   looks up Lint of the commit once and stops unless it passed. It runs on the
   runner `CI_RUNNER` names, or the PC runner `[self-hosted, local]`.
 - **`.github/scripts/next-version.sh`** picks the tag: the date, then the
-  number of the release that day.
+  number of the release that day. If Git cannot list the tags, it fails with a clear error and prints no version. A repository with no matching tags still starts at 1.
 - **`.github/scripts/release-notes.sh`** writes the notes from the commits
   since the last tag. A missing or invalid commit reference fails with a clear
   error and no notes instead of producing an empty release body.
@@ -63,3 +63,8 @@ The week moved the release from `workflow_run` to a push run beside Lint, then d
 - **Checks** test invalid references, missing arguments and valid tagged refs in
   the existing throwaway repository.
 - **Docs** README, feature docs, user flow and changelog.
+
+### 2026-12-06 Stop when release tags cannot be read
+
+- **Why** a failed Git tag lookup can look like an empty list and select the first version of the day.
+- **Acceptance** a failed lookup reports an actionable error, exits nonzero and prints no version. An empty successful lookup still selects 1, and existing numeric tags retain their ordering.
