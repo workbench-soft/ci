@@ -6,7 +6,9 @@ const data = JSON.parse(process.env.DEPENDENCY_FIXTURE);
 const trace = (action) => appendFileSync(process.env.GH_TRACE, action + "\n");
 
 if (args[0] === "workflow" && args[1] === "view") {
-  process.stdout.write(data.dispatchable ? "on:\n  workflow_dispatch:\n" : "on:\n  push:\n");
+  process.stdout.write(
+    data.dispatchable ? "on:\n  workflow_dispatch:\n" : "on:\n  push:\n",
+  );
   process.exit(0);
 }
 if (args[0] === "workflow" && args[1] === "run") {
@@ -36,7 +38,8 @@ const jq = args.indexOf("--jq");
 if (jq < 0) process.stdout.write(JSON.stringify(value));
 else {
   const result = spawnSync("jq", ["-r", args[jq + 1]], {
-    input: JSON.stringify(value), encoding: "utf8",
+    input: JSON.stringify(value),
+    encoding: "utf8",
   });
   process.stdout.write(result.stdout);
   process.stderr.write(result.stderr);
