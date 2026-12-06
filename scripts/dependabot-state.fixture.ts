@@ -1,12 +1,5 @@
 import { spawnSync } from "node:child_process";
-import {
-  chmodSync,
-  copyFileSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -57,26 +50,22 @@ export function decide(runs: Run[], options: Options = {}) {
     chmodSync(gh, 0o755);
     writeFileSync(trace, "");
     const script = readFileSync(new URL("./dependabot-merge-now.sh", import.meta.url), "utf8");
-    const result = spawnSync(
-      "bash",
-      ["-eo", "pipefail", "-c", script],
-      {
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          PATH: dir + ":" + process.env.PATH,
-          DEPENDENCY_FIXTURE: JSON.stringify(fixture),
-          GH_TRACE: trace,
-          GH_TOKEN: "fixture-token",
-          GH_REPO: "fixture/repo",
-          GITHUB_REPOSITORY_OWNER: "fixture",
-          BRANCH: branch,
-          ALLOW_MAJOR: String(!!options.allowMajor),
-          WORKFLOWS: "lint.yml",
-          DISPATCH_TOKEN: "fixture-token",
-        },
+    const result = spawnSync("bash", ["-eo", "pipefail", "-c", script], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PATH: dir + ":" + process.env.PATH,
+        DEPENDENCY_FIXTURE: JSON.stringify(fixture),
+        GH_TRACE: trace,
+        GH_TOKEN: "fixture-token",
+        GH_REPO: "fixture/repo",
+        GITHUB_REPOSITORY_OWNER: "fixture",
+        BRANCH: branch,
+        ALLOW_MAJOR: String(!!options.allowMajor),
+        WORKFLOWS: "lint.yml",
+        DISPATCH_TOKEN: "fixture-token",
       },
-    );
+    });
     return {
       status: result.status,
       error: result.stderr,

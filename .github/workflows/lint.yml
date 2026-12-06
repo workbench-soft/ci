@@ -36,9 +36,4 @@ jobs:
       # The optional action must run without inputs on an ordinary hosted runner.
       - uses: ./actions/ios-trusted-root
       - run: mise run lint
-      - name: Explain formatting failures
-        if: failure()
-        run: |
-          mise x -- oxfmt scripts/dependabot-state-gh-mock.cjs scripts/dependabot-state.fixture.ts
-          git --no-pager diff -- scripts/dependabot-state-gh-mock.cjs scripts/dependabot-state.fixture.ts
       - run: mise run test
