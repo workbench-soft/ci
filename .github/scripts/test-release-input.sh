@@ -33,9 +33,17 @@ fi
 test ! -s "$tmp/actual"
 grep -F 'cannot read release tags' "$tmp/error" >/dev/null
 
-# Preview and extra-component tags are not daily release numbers.
+# Preview tags must not hide unreleased changes from the next stable notes.
+git commit -q --allow-empty -m 'feat: preview work'
 git tag "v$day.999-preview"
 git tag "v$day.1000.extra"
+git commit -q --allow-empty -m 'fix: final work'
+"$scripts/release-notes.sh" "v$day.11" >"$tmp/actual"
+grep -F 'Preview work' "$tmp/actual" >/dev/null
+grep -F 'Final work' "$tmp/actual" >/dev/null
+grep -E "/compare/v$day\.(9|10)\.\.\.v$day\.11$" "$tmp/actual" >/dev/null
+
+# Preview and extra-component tags are not daily release numbers.
 test "$("$scripts/next-version.sh")" = "$day.11"
 git tag -d "v$day.1" "v$day.9" "v$day.10" >/dev/null
 test "$("$scripts/next-version.sh")" = "$day.1"
