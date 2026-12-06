@@ -47,3 +47,11 @@ grep -E "/compare/v$day\.(9|10)\.\.\.v$day\.11$" "$tmp/actual" >/dev/null
 test "$("$scripts/next-version.sh")" = "$day.11"
 git tag -d "v$day.1" "v$day.9" "v$day.10" >/dev/null
 test "$("$scripts/next-version.sh")" = "$day.1"
+
+# With only preview tags, the first stable release still lists the whole history.
+"$scripts/release-notes.sh" "v$day.1" >"$tmp/actual"
+grep -F "chore: start" "$tmp/actual" >/dev/null
+if grep -F "Full Changelog" "$tmp/actual" >/dev/null; then
+  echo "release-notes.sh selected a nonrelease tag"
+  exit 1
+fi

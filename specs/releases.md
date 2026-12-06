@@ -25,7 +25,9 @@ release before, so a reader sees what changed without reading the log.
   preview tags and tags with extra components do not change the next number.
 - **`.github/scripts/release-notes.sh`** writes the notes from the commits
   since the last tag. A missing or invalid commit reference fails with a clear
-  error and no notes instead of producing an empty release body.
+  error and no notes instead of producing an empty release body. Only numeric
+  date tags qualify as the previous release; preview and extra-component tags
+  never hide unreleased commits.
 
 ## Limits
 
@@ -83,3 +85,9 @@ The week moved the release from `workflow_run` to a push run beside Lint, then d
   release number by numeric coercion, making published versions jump.
 - **Checks** mixed numeric and nonrelease tags retain the next numeric
   version; nonrelease tags alone still yield 1.
+
+### 2026-12-06 Keep preview changes in stable release notes
+
+- **Why** the previous-release lookup accepted preview and extra-component tags, hiding unreleased changes from the next stable release.
+- **Changes** use the same numeric date-tag format for notes and version selection. With no stable tag, list the whole history.
+- **Checks** a preview between stable releases and a history with only preview tags both retain all unreleased commits.

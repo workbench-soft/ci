@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prints Markdown release notes for the commits after the release before <ref>.
-#   release-notes.sh v0.0.109          notes for HEAD, about to be tagged v0.0.109
-#   release-notes.sh v0.0.108 v0.0.108 notes for a tag that already exists
+#   release-notes.sh v2026.12.06.2              notes for HEAD, about to be tagged
+#   release-notes.sh v2026.12.06.1 v2026.12.06.1 notes for a tag that already exists
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || [ -z "$1" ]; then
@@ -15,7 +15,10 @@ if ! commit=$(git rev-parse --verify --end-of-options "$ref^{commit}" 2>/dev/nul
   exit 1
 fi
 ref=$commit
-previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' "$ref^" 2>/dev/null || true)
+# Match the same numeric date-tag format as next-version.sh.
+date_tag='v[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9][0-9].'
+previous=$(git describe --tags --abbrev=0 --match "${date_tag}[0-9]*" \
+  --exclude "${date_tag}*[!0-9]*" "$ref^" 2>/dev/null || true)
 range=${previous:+$previous..}$ref
 
 commits() {
