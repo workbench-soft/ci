@@ -33,9 +33,25 @@ fi
 test ! -s "$tmp/actual"
 grep -F 'cannot read release tags' "$tmp/error" >/dev/null
 
-# Preview and extra-component tags are not daily release numbers.
+# Preview tags must not hide unreleased changes from the next stable notes.
+git commit -q --allow-empty -m 'feat: preview work'
 git tag "v$day.999-preview"
 git tag "v$day.1000.extra"
+git commit -q --allow-empty -m 'fix: final work'
+"$scripts/release-notes.sh" "v$day.11" >"$tmp/actual"
+grep -F 'Preview work' "$tmp/actual" >/dev/null
+grep -F 'Final work' "$tmp/actual" >/dev/null
+grep -E "/compare/v$day\.(9|10)\.\.\.v$day\.11$" "$tmp/actual" >/dev/null
+
+# Preview and extra-component tags are not daily release numbers.
 test "$("$scripts/next-version.sh")" = "$day.11"
 git tag -d "v$day.1" "v$day.9" "v$day.10" >/dev/null
 test "$("$scripts/next-version.sh")" = "$day.1"
+
+# With only preview tags, the first stable release still lists the whole history.
+"$scripts/release-notes.sh" "v$day.1" >"$tmp/actual"
+grep -F "chore: start" "$tmp/actual" >/dev/null
+if grep -F "Full Changelog" "$tmp/actual" >/dev/null; then
+  echo "release-notes.sh selected a nonrelease tag"
+  exit 1
+fi

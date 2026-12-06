@@ -47,7 +47,7 @@ never changed. See [the provisioning contract](../specs/ios-trusted-roots.md).
 
 Two scripts share two formats, and `mise run test` keeps them in step.
 
-- **Tag** `v<yyyy.mm.dd>.<n>`. `next-version.sh` prints the date and the count only after a successful tag lookup and counts only tags with a numeric daily suffix and no extra components. `release.yml` adds the `v`, and `release-notes.sh` finds the last one with `v[0-9]*.[0-9]*.[0-9]*`.
+- **Tag** `v<yyyy.mm.dd>.<n>`. `next-version.sh` prints the date and the count only after a successful tag lookup and counts only tags with a numeric daily suffix and no extra components. `release.yml` adds the `v`, and `release-notes.sh` finds the last reachable numeric date tag, excluding preview tags and tags with extra components.
 - **Commit subject** `type(scope)!: text`. `release-notes.sh` sorts `feat`, `fix` and `perf` into sections and drops the type from the note.
 - **Templates** both scripts match the `repo-ci` templates in `agent-skills-private`. A fix lands in both, or the next repo gets the old script.
 
