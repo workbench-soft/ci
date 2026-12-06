@@ -24,3 +24,11 @@ grep -F 'Usage: release-notes.sh' "$tmp/error" >/dev/null
 # An existing tagged commit remains a supported input.
 "$scripts/release-notes.sh" "v$day.10" "v$day.10" >"$tmp/actual"
 grep -F '## New' "$tmp/actual" >/dev/null
+
+# A failed lookup must not look like an empty, successful tag list.
+if GIT_DIR="$tmp/missing-git-dir" "$scripts/next-version.sh" >"$tmp/actual" 2>"$tmp/error"; then
+  echo "next-version.sh accepted a missing Git directory"
+  exit 1
+fi
+test ! -s "$tmp/actual"
+grep -F 'cannot read release tags' "$tmp/error" >/dev/null

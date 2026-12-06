@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Release version** a failed Git tag lookup now stops version selection with a clear error and no version, rather than guessing the first release of the day.
+
 - **Release notes** a missing argument or invalid commit reference now stops note generation with a clear error and no output.
 
 - **Dependabot main-first** verified bot PRs now request an SHA-guarded merge immediately after a read-only readiness event without waiting for optional PR checks. Main CI/AutoHeal and protected release jobs run afterward; bot signatures and GitHub-required protections remain enforced.
