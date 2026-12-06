@@ -97,23 +97,5 @@ expect "$scripts/next-version.sh" <<EOF
 $day.11
 EOF
 
-# Invalid input must fail before writing any notes.
-for ref in missing-ref "" --help; do
-  if "$scripts/release-notes.sh" "v$day.11" "$ref" >"$tmp/actual" 2>"$tmp/error"; then
-    echo "release-notes.sh accepted an invalid ref"
-    exit 1
-  fi
-  test ! -s "$tmp/actual"
-  grep -F 'invalid commit reference' "$tmp/error" >/dev/null
-done
-if "$scripts/release-notes.sh" >"$tmp/actual" 2>"$tmp/error"; then
-  exit 1
-fi
-test ! -s "$tmp/actual"
-grep -F 'Usage: release-notes.sh' "$tmp/error" >/dev/null
-
-# An existing tagged commit remains a supported input.
-"$scripts/release-notes.sh" "v$day.10" "v$day.10" >"$tmp/actual"
-grep -F '## New' "$tmp/actual" >/dev/null
-
+sh "$scripts/test-release-input.sh" "$scripts" "$tmp" "$day"
 echo ok
