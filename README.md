@@ -91,6 +91,8 @@ Pinned older revisions and checks that do not use that step must adopt
 ```
 
 The comparison uses the last successful main Checks run where available.
+A `workflow_run` baseline must name exactly one checked source SHA; missing
+or ambiguous names are skipped, never replaced by the wrapper head SHA.
 When none can be read, it uses the event base, then the first parent.
 Run `node /path/to/ci/scripts/source-lines.ts --all` from a full repository
 checkout to list every oversized tracked source module. Generated and vendored
