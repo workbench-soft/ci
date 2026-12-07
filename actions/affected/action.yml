@@ -59,6 +59,7 @@ runs:
       if: inputs.since == 'checks'
       shell: bash
       env:
+        SOURCE_LINES_STRICT: ${{ vars.SOURCE_LINES_STRICT }}
         GH_TOKEN: ${{ inputs.token }}
         SOURCE_LINES_EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         SCRIPT: ${{ github.action_path }}/../../scripts/source-lines.ts

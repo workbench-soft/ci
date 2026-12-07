@@ -97,6 +97,17 @@ checkout to list every oversized tracked source module. Generated and vendored
 files and build caches are excluded by the shared source-path classifier.
 Do not rename or move handwritten code to an excluded path to evade the check.
 
+The full-tree audit is also available as machine-readable JSON with
+`node /path/to/ci/scripts/source-lines.ts --all --json`. It reports every
+violation, the total number of modules and the excess line count, and exits
+nonzero until the repository is clean. Git blobs are read in bounded batches.
+
+Once a repository passes that audit, set its `SOURCE_LINES_STRICT` Actions
+variable to `true` or pass `strict: "true"` to `actions/source-lines`. Strict
+mode checks every tracked source module on each Checks run, even unchanged
+files. The same variable applies to the `affected` guard. Do not enable the
+organization-wide variable until every source repository has cleared its debt.
+
 ## Run only what changed
 
 `actions/affected` says whether a product of the repo changed since a base. A job of an unchanged product then skips. The plan sits in `specs/affected-ci.md` of the `workspace` repo.

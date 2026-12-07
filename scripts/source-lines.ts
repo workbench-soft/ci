@@ -1,60 +1,59 @@
 import { parseArgs } from "node:util";
-import { git, resolveBase } from "./source-lines-base.ts";
-
-const limit = 100;
-const source =
-  /\.(?:[cm]?[jt]sx?|rs|kt|kts|swift|java|py|go|cs|c|cpp|h|hpp|m|mm|sh|bash|ps1|rb|php|dart|vue|svelte|astro|css|scss|sass|less)$/i;
-const external =
-  /(?:^|\/)(?:node_modules|vendor|dist|coverage|\.next|\.expo|\.open-next|\.wrangler|target)(?:\/|$)/i;
-const generated = /(?:\.generated\.|\.min\.|\.g\.dart$|\.pb\.go$|\.designer\.cs$)/i;
-
-function tree(ref: string): Map<string, string> {
-  const result = new Map<string, string>();
-  for (const entry of git("ls-tree", "-rz", "--full-tree", ref).split("\0")) {
-    const tab = entry.indexOf("\t");
-    if (tab < 0) continue;
-    const [mode, kind, sha] = entry.slice(0, tab).split(" ");
-    const path = entry.slice(tab + 1);
-    if (
-      (mode === "100644" || mode === "100755") &&
-      kind === "blob" &&
-      sha &&
-      source.test(path) &&
-      !external.test(path) &&
-      !generated.test(path)
-    ) {
-      result.set(path, sha);
-    }
-  }
-  return result;
-}
-
-function lines(sha: string): number {
-  const text = git("cat-file", "blob", sha);
-  if (!text) return 0;
-  return text.split(/\r\n|\n|\r/).length - Number(/[\r\n]$/.test(text));
-}
+import { resolveBase } from "./source-lines-base.ts";
+import { type Blob, limit, lineCounts, tree } from "./source-lines-tree.ts";
 
 const { values } = parseArgs({
-  options: { base: { type: "string" }, all: { type: "boolean" } },
+  options: {
+    base: { type: "string" },
+    all: { type: "boolean" },
+    json: { type: "boolean" },
+  },
 });
+const strict = values.all || process.env.SOURCE_LINES_STRICT === "true";
 const head = tree("HEAD");
-const base = values.all ? undefined : resolveBase(values.base);
-const previous = base ? tree(base) : new Map<string, string>();
-let checked = 0;
-let failed = 0;
-for (const [path, sha] of head) {
+const base = strict ? undefined : resolveBase(values.base);
+const previous = base ? tree(base) : new Map<string, Blob>();
+const changed = [...head].filter(([path, blob]) => previous.get(path)?.sha !== blob.sha);
+function countFor(blob: Blob, counts: Map<string, number>): number {
+  const count = counts.get(blob.sha);
+  if (count === undefined) throw new Error(`Source lines: missing count for ${blob.sha}`);
+  return count;
+}
+
+const counts = lineCounts(changed.map(([, blob]) => blob));
+const oversized = changed.filter(([, blob]) => countFor(blob, counts) > limit);
+const beforeCounts = lineCounts(
+  oversized.flatMap(([path]) => {
+    const old = previous.get(path);
+    return old ? [old] : [];
+  }),
+);
+const violations = oversized.flatMap(([path, blob]) => {
+  const count = countFor(blob, counts);
   const old = previous.get(path);
-  if (old === sha) continue;
-  checked += 1;
-  const count = lines(sha);
-  if (count <= limit) continue;
-  const before = old ? lines(old) : 0;
-  if (before > limit && count <= before) continue;
-  failed += 1;
-  console.error(
-    `${JSON.stringify(path)}: ${count} lines (limit ${limit}, previously ${before}); split by responsibility.`,
+  const before = old ? countFor(old, beforeCounts) : 0;
+  if (before > limit && count <= before) return [];
+  return [{ path, lines: count, previously: before }];
+});
+
+if (values.json) {
+  console.log(
+    JSON.stringify({
+      mode: strict ? "strict" : "ratchet",
+      total: head.size,
+      checked: changed.length,
+      limit,
+      violations,
+      excessLines: violations.reduce((sum, file) => sum + file.lines - limit, 0),
+    }),
+  );
+} else {
+  for (const { path, lines, previously } of violations)
+    console.error(
+      `${JSON.stringify(path)}: ${lines} lines (limit ${limit}, previously ${previously}); split by responsibility.`,
+    );
+  console.log(
+    `Source lines (${strict ? "strict" : "ratchet"}): ${changed.length} modules checked, ${violations.length} violations.`,
   );
 }
-console.log(`Source lines: ${checked} modules checked, ${failed} violations.`);
-if (failed) process.exitCode = 1;
+if (violations.length) process.exitCode = 1;
