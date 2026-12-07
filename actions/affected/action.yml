@@ -11,6 +11,9 @@ inputs:
   tag:
     description: The tag pattern of the last release, such as desktop-v*. Empty takes the product's tag, else v*.
     default: ""
+  strict:
+    description: Reject every oversized module when checking, including existing debt.
+    default: "false"
   token:
     description: Reads the runs of the workflow. The job needs actions read.
     default: ${{ github.token }}
@@ -59,8 +62,10 @@ runs:
       if: inputs.since == 'checks'
       shell: bash
       env:
-        SOURCE_LINES_STRICT: ${{ vars.SOURCE_LINES_STRICT }}
+        SOURCE_LINES_STRICT_INPUT: ${{ inputs.strict }}
         GH_TOKEN: ${{ inputs.token }}
         SOURCE_LINES_EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         SCRIPT: ${{ github.action_path }}/../../scripts/source-lines.ts
-      run: mise x node -- node "$SCRIPT"
+      run: |
+        if [ "$SOURCE_LINES_STRICT_INPUT" = "true" ]; then export SOURCE_LINES_STRICT=true; fi
+        mise x node -- node "$SCRIPT"

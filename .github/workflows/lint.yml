@@ -38,11 +38,13 @@ jobs:
       - uses: ./actions/setup
       # The optional action must run without inputs on an ordinary hosted runner.
       - uses: ./actions/ios-trusted-root
-      - name: Enforce 100 source lines
+      # Exercise both local composite actions in the actual Actions runner.
+      - uses: ./actions/affected
+        with:
+          since: checks
+          strict: ${{ vars.SOURCE_LINES_STRICT }}
+      - uses: ./actions/source-lines
         env:
           SOURCE_LINES_STRICT: ${{ vars.SOURCE_LINES_STRICT }}
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_LINES_EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: mise x node -- node scripts/source-lines.ts
       - run: mise run lint
       - run: mise run test

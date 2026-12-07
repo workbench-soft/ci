@@ -18,6 +18,18 @@ Spec: [shared-workflows](../specs/shared-workflows.md).
 
 Spec: [shared-workflows](../specs/shared-workflows.md).
 
+## Source module size
+
+- **What it gives** both affected Checks and the standalone guard reject new
+  or growing source modules above 100 lines. Strict mode also rejects existing
+  oversized modules.
+- **Where** pass `strict: "true"` or forward the repository variable from the
+  caller workflow. The composite action preserves an inherited true value.
+- **Limits** strict mode requires clearing legacy source debt; no source cap
+  exemption is introduced by the caller configuration.
+
+Spec: [source-lines](../specs/source-lines.md).
+
 ## iOS check and simulator build
 
 - **What it gives** a list of each Android only piece of an app with no iOS plan, and an iPhone simulator build with screenshots of its Maestro flows.

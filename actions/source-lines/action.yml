@@ -21,8 +21,10 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
-        SOURCE_LINES_STRICT: ${{ inputs.strict == 'true' || vars.SOURCE_LINES_STRICT == 'true' }}
+        SOURCE_LINES_STRICT_INPUT: ${{ inputs.strict }}
         BASE: ${{ inputs.base }}
         SOURCE_LINES_EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         SCRIPT: ${{ github.action_path }}/../../scripts/source-lines.ts
-      run: mise x node -- node "$SCRIPT" --base "$BASE"
+      run: |
+        if [ "$SOURCE_LINES_STRICT_INPUT" = "true" ]; then export SOURCE_LINES_STRICT=true; fi
+        mise x node -- node "$SCRIPT" --base "$BASE"

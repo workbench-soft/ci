@@ -19,6 +19,10 @@ without blocking unrelated releases.
   SHA in the run name. The source guard resolves its baseline independently of
   affected product selection. Shallow history cannot silently pass.
 - The full audit lists all outstanding oversized files with `--all`.
+- Both composite actions accept `strict: "true"` or an inherited
+  `SOURCE_LINES_STRICT=true`. Callers forward Actions variables in their
+  workflow. Composite metadata must not directly reference the `vars` context.
+  An explicit true input or inherited true enables strict mode.
 - The integration test creates a real throwaway Git repository and covers
   the boundary, legacy reductions, growth, generated dependencies, spaces,
   CRLF, deletion and the strict full audit.
