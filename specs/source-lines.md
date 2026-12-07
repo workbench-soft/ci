@@ -53,3 +53,15 @@ missing guards in the organization audit rather than silently excluding repos.
 
 Configuration coverage is distinct from a successful CI run. Review runner
 results and resolve genuine violations without disabling the guard.
+
+## 2026-12-08 Reject untraceable callback baselines
+
+A successful `workflow_run` wrapper can have a GitHub head SHA that differs
+from the revision actually checked out. It is eligible only when its run name
+records exactly one full source SHA. Skip missing or ambiguous source SHAs and
+continue looking for an older verified ancestor. Never substitute the wrapper
+head SHA. Ordinary push, dispatch and schedule baselines remain unchanged.
+
+Acceptance: cover a callback with no source SHA, an ambiguous callback title,
+a valid callback, and fallback to an older successful run. Update the README
+and changelog with the same behavior.

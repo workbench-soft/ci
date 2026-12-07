@@ -30,7 +30,7 @@ description = "Check the release scripts against a throwaway git repo, and ios-c
 run = [
   "sh .github/scripts/test-release.sh",
   "pnpm test",
-  "node --test scripts/source-lines.node.mts",
+  "node --test scripts/source-lines.node.mts scripts/source-lines-callback.node.mts",
 ]
 
 [tasks.ios-check]
