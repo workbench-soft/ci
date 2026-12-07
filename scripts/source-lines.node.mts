@@ -12,7 +12,8 @@ test("source line limit accepts legacy debt but rejects new or growing modules",
   const cwd = mkdtempSync(join(tmpdir(), "source-lines-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
-  const write = (name: string, count: number) => writeFileSync(join(cwd, name), "x\n".repeat(count));
+  const write = (name: string, count: number) =>
+    writeFileSync(join(cwd, name), "x\n".repeat(count));
   const commit = () => {
     git("add", "-A");
     git("commit", "-qm", "fixture");
