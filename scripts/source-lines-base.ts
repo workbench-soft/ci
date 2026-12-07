@@ -11,10 +11,12 @@ export function selectGreen(
 ): string | undefined {
   for (const line of runs.split(/\r?\n/)) {
     const [sha, event, title] = line.split("\t");
-    if (!event || !["push", "workflow_dispatch", "schedule", "workflow_run"].includes(event))
+    if (!event || !["push", "workflow_dispatch", "schedule", "workflow_run"].includes(event)) {
       continue;
+    }
     const sources = title?.match(/\b[0-9a-f]{40}\b/g) ?? [];
-    const candidate = event === "workflow_run" ? (sources.length === 1 ? sources[0] : undefined) : sha;
+    if (event === "workflow_run" && sources.length !== 1) continue;
+    const candidate = event === "workflow_run" ? sources[0] : sha;
     if (candidate && /^[0-9a-f]{40}$/.test(candidate) && candidate !== head && ancestor(candidate))
       return candidate;
   }
