@@ -103,10 +103,14 @@ violation, the total number of modules and the excess line count, and exits
 nonzero until the repository is clean. Git blobs are read in bounded batches.
 
 Once a repository passes that audit, set its `SOURCE_LINES_STRICT` Actions
-variable to `true` or pass `strict: "true"` to `actions/source-lines`. Strict
-mode checks every tracked source module on each Checks run, even unchanged
-files. The same variable applies to the `affected` guard. Do not enable the
-organization-wide variable until every source repository has cleared its debt.
+variable to `true` and forward it from the caller workflow using
+`strict: ${{ vars.SOURCE_LINES_STRICT }}` or the step environment
+`SOURCE_LINES_STRICT: ${{ vars.SOURCE_LINES_STRICT }}`. Both composite
+actions accept `strict: "true"` directly and preserve an inherited true
+environment value. The Actions variable context is evaluated by the caller,
+not inside composite metadata. Strict mode checks every tracked source module
+on each Checks run, even unchanged files. Do not enable the organization-wide
+variable until every source repository has cleared its debt and forwards it.
 
 ## Run only what changed
 
