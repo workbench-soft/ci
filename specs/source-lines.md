@@ -35,13 +35,11 @@ The organization inventory on 2026-12-07 contains 47 active repositories.
 The 42 source repositories use the guard in their validation workflows. These
 five repositories do not contain authored application source:
 
-| Repository | Reason |
-| --- | --- |
-| `farnear-site` | Generated deployment output from `farnear`. |
-| `aspirationstyle-site` | Generated deployment output from `aspirationstyle`. |
-| `medpoisk-site` | Generated deployment output from `medpoisk`. |
-| `songs` | Song metadata, lyrics, artwork and recordings. |
-| `voice-clips` | Empty repository. |
+- `farnear-site`: Generated deployment output from `farnear`.
+- `aspirationstyle-site`: Generated deployment output from `aspirationstyle`.
+- `medpoisk-site`: Generated deployment output from `medpoisk`.
+- `songs`: Song metadata, lyrics, artwork and recordings.
+- `voice-clips`: Empty repository.
 
 The source repositories, not the generated mirrors, own the code checks. This
 inventory is not permission to add unchecked handwritten source. If a non-source

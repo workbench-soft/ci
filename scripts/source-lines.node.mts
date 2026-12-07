@@ -60,6 +60,14 @@ test("source line limit accepts legacy debt but rejects new or growing modules",
   commit();
   assert.equal(check("--base", base).status, 0);
   assert.equal(check("--all").status, 0);
+  write("independent.ts", 120);
+  const otherTip = commit();
+  git("checkout", "-qb", "diverged", base);
+  write("independent.ts", 110);
+  commit();
+  const diverged = check("--base", otherTip);
+  assert.equal(diverged.status, 1);
+  assert.match(diverged.stderr, /independent\.ts.*previously 0/);
 });
 
 test("green baselines use checked commits, never the current head or a PR title", () => {
