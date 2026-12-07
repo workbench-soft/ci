@@ -73,6 +73,29 @@ protected certificate and SHA256 secrets. The default trust remains unchanged
 when unset. See [approved roots](specs/ios-trusted-roots.md) for the one-time
 configuration, strict validation and probe integration.
 
+## Source module size
+
+Handwritten source modules, including tests and scripts, have a limit of 100
+physical lines including comments and blank lines. The check fails a new
+oversized module or growth of an existing oversized module. Existing debt
+does not break an unrelated build; it can be reduced in small refactoring PRs.
+
+The repository-wide `affected` step runs this guard for `since: checks`.
+Pinned older revisions and checks that do not use that step must adopt
+`actions/source-lines` explicitly after a full-history checkout with
+`actions: read` permission.
+
+```yaml
+- uses: workbench-soft/ci/actions/source-lines@main
+```
+
+The comparison uses the last successful main Checks run where available.
+When none can be read, it uses the event base, then the first parent.
+Run `node /path/to/ci/scripts/source-lines.ts --all` from a full repository
+checkout to list every oversized tracked source module. Generated and vendored
+files and build caches are excluded by the shared source-path classifier.
+Do not rename or move handwritten code to an excluded path to evade the check.
+
 ## Run only what changed
 
 `actions/affected` says whether a product of the repo changed since a base. A job of an unchanged product then skips. The plan sits in `specs/affected-ci.md` of the `workspace` repo.

@@ -55,3 +55,12 @@ runs:
         TAG: ${{ inputs.tag }}
         SCRIPT: ${{ github.action_path }}/../../scripts/affected.ts
       run: mise x node -- node "$SCRIPT" --since "$SINCE" --product "$PRODUCT" --tag "$TAG"
+    - name: Enforce 100 source lines
+      if: inputs.since == 'checks' && inputs.product == ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        BASE: ${{ steps.affected.outputs.base }}
+        SOURCE_LINES_EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        SCRIPT: ${{ github.action_path }}/../../scripts/source-lines.ts
+      run: mise x node -- node "$SCRIPT" --base "$BASE"

@@ -27,7 +27,7 @@ run = ["shfmt -i 2 -ci -w .github/scripts", "oxfmt"]
 
 [tasks.test]
 description = "Check the release scripts against a throwaway git repo, and ios-check with Vitest"
-run = ["sh .github/scripts/test-release.sh", "pnpm test"]
+run = ["sh .github/scripts/test-release.sh", "pnpm test", "node --test scripts/source-lines.node.mts"]
 
 [tasks.ios-check]
 description = "List the Android only pieces of an app: mise run ios-check -- <app dir>"
