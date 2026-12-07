@@ -4,7 +4,24 @@ export function git(...args: string[]): string {
   return execFileSync("git", args, { encoding: "utf8", maxBuffer: 128 * 1024 * 1024 });
 }
 
-function lastGreen(): string | undefined {
+export function selectGreen(
+  runs: string,
+  head: string,
+  ancestor: (sha: string) => boolean,
+): string | undefined {
+  for (const line of runs.split(/\r?\n/)) {
+    const [sha, event, title] = line.split("\t");
+    if (!event || !["push", "workflow_dispatch", "schedule", "workflow_run"].includes(event))
+      continue;
+    const candidate =
+      event === "workflow_run" ? (title?.match(/\b[0-9a-f]{40}\b/)?.[0] ?? sha) : sha;
+    if (candidate && /^[0-9a-f]{40}$/.test(candidate) && candidate !== head && ancestor(candidate))
+      return candidate;
+  }
+  return undefined;
+}
+
+function lastGreen(head: string): string | undefined {
   const repo = process.env.GITHUB_REPOSITORY;
   const workflow = process.env.GITHUB_WORKFLOW_REF?.split("@")[0]?.split("/").pop();
   if (!repo || !workflow) return undefined;
@@ -15,34 +32,46 @@ function lastGreen(): string | undefined {
         "api",
         `repos/${repo}/actions/workflows/${workflow}/runs?branch=main&status=success&per_page=30`,
         "--jq",
-        ".workflow_runs[] | [.head_sha, .display_title] | @tsv",
+        ".workflow_runs[] | [.head_sha, .event, .display_title] | @tsv",
       ],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
-    for (const line of runs.split("\n")) {
-      const [head, title] = line.split("\t");
-      const sha = title?.match(/\b[0-9a-f]{40}\b/)?.[0] ?? head;
-      if (!sha || !/^[0-9a-f]{40}$/.test(sha)) continue;
+    return selectGreen(runs, head, (sha) => {
       try {
-        git("merge-base", "--is-ancestor", sha, "HEAD");
-        return sha;
+        git("merge-base", "--is-ancestor", sha, head);
+        return true;
       } catch {
-        // The run can belong to history that was replaced by a force push.
+        return false;
       }
-    }
+    });
   } catch {
     console.warn("Source lines: last successful Checks run could not be read.");
+    return undefined;
   }
-  return undefined;
+}
+
+function mergeBase(ref: string | undefined, head: string): string | undefined {
+  if (!ref || /^0+$/.test(ref)) return undefined;
+  const sha = git("rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`).trim();
+  const base = git("merge-base", sha, head).trim();
+  return base !== head ? base : undefined;
 }
 
 export function resolveBase(explicit: string | undefined): string | undefined {
-  if (explicit && !/^0+$/.test(explicit)) return explicit;
-  const green = lastGreen();
+  const head = git("rev-parse", "HEAD").trim();
+  const requested = mergeBase(explicit, head);
+  if (requested) return requested;
+  const green = lastGreen(head);
   if (green) return green;
-  const event = process.env.SOURCE_LINES_EVENT_BASE;
-  if (event && !/^0+$/.test(event)) return event;
-  const parents = git("rev-list", "--parents", "-n", "1", "HEAD").trim().split(" ");
+  try {
+    const event = mergeBase(process.env.SOURCE_LINES_EVENT_BASE, head);
+    if (event) return event;
+  } catch {
+    console.warn("Source lines: event base could not be resolved in this history.");
+  }
+  if (git("rev-parse", "--is-shallow-repository").trim() === "true")
+    throw new Error("Source lines: full Git history is required to resolve the baseline.");
+  const parents = git("rev-list", "--parents", "-n", "1", head).trim().split(" ");
   console.warn("Source lines: no green baseline or event base; comparing with the first parent.");
   return parents[1];
 }

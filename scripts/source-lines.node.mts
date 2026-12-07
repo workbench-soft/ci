@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { selectGreen } from "./source-lines-base.ts";
 
 const script = fileURLToPath(new URL("./source-lines.ts", import.meta.url));
 
@@ -53,9 +54,26 @@ test("source line limit accepts legacy debt but rejects new or growing modules",
   assert.match(failure.stderr, /legacy\.ts.*121 lines/);
   assert.match(failure.stderr, /with space\.swift.*101 lines/);
   assert.equal(check().status, 1);
+  assert.equal(check("--base", "HEAD").status, 1);
   write("legacy.ts", 100);
   rmSync(join(cwd, "with space.swift"));
   commit();
   assert.equal(check("--base", base).status, 0);
   assert.equal(check("--all").status, 0);
+});
+
+test("green baselines use checked commits, never the current head or a PR title", () => {
+  const head = "a".repeat(40);
+  const older = "b".repeat(40);
+  const unrelated = "c".repeat(40);
+  const valid = (sha: string) => sha === older;
+  const runs = [
+    `${head}\tpush\tAlready green`,
+    `${older}\tpull_request\tUntrusted PR`,
+    `${unrelated}\tpush\tMentions ${older}`,
+    `${older}\tpush\tActual verified commit`,
+  ].join("\n");
+  assert.equal(selectGreen(runs, head, valid), older);
+  assert.equal(selectGreen(runs.split("\n").slice(0, 3).join("\n"), head, valid), undefined);
+  assert.equal(selectGreen(`${head}\tworkflow_run\tChecked ${older}`, head, valid), older);
 });

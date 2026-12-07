@@ -14,6 +14,10 @@ without blocking unrelated releases.
 - A file at 100 lines passes. Comments, blanks and CRLF lines count.
 - The affected action invokes the guard for all Checks, including product-specific
   Checks, not release selection. Repositories without that action use the standalone action.
+- Baselines use the checked commit of a successful main workflow, never the
+  current head or a PR run. Only workflow-run callbacks use a recorded source
+  SHA in the run name. The source guard resolves its baseline independently of
+  affected product selection. Shallow history cannot silently pass.
 - The full audit lists all outstanding oversized files with `--all`.
 - The integration test creates a real throwaway Git repository and covers
   the boundary, legacy reductions, growth, generated dependencies, spaces,
