@@ -60,7 +60,6 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
-        BASE: ${{ steps.affected.outputs.base }}
         SOURCE_LINES_EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         SCRIPT: ${{ github.action_path }}/../../scripts/source-lines.ts
-      run: mise x node -- node "$SCRIPT" --base "$BASE"
+      run: mise x node -- node "$SCRIPT"
