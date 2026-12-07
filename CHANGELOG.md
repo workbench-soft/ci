@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Source module size** test real shallow Git history rejection and the full-history first-parent fallback.
+
 - **Source module size** ignore successful callback runs without a unique checked source SHA instead of trusting the wrapper head.
 
 - **Source module size** reject new handwritten modules over 100 lines and growing legacy modules in repository-wide Checks; provide a standalone action and full debt audit.

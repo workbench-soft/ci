@@ -18,6 +18,8 @@ without blocking unrelated releases.
   current head or a PR run. Only workflow-run callbacks use a recorded source
   SHA in the run name. The source guard resolves its baseline independently of
   affected product selection. Shallow history cannot silently pass.
+  The acceptance test compares a real depth-one clone with full history: without
+  a verified baseline, the clone fails and full history uses the first parent.
 - The full audit lists all outstanding oversized files with `--all`.
 - Both composite actions accept `strict: "true"` or an inherited
   `SOURCE_LINES_STRICT=true`. Callers forward Actions variables in their
