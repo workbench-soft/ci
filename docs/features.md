@@ -18,7 +18,7 @@ Spec: [shared-workflows](../specs/shared-workflows.md).
 
 Spec: [shared-workflows](../specs/shared-workflows.md).
 
-## Source module size
+### Source module size
 
 - **What it gives** both affected Checks and the standalone guard reject new
   or growing source modules above 100 lines. Strict mode also rejects existing
