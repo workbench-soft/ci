@@ -1,0 +1,24 @@
+name: Source lines
+description: Rejects new handwritten source modules over 100 lines and growth of existing oversized modules.
+inputs:
+  base:
+    description: Optional base commit, otherwise use the last green Checks run or event base.
+    default: ""
+  token:
+    description: Reads the caller's Checks runs. The job needs actions read.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - uses: workbench-soft/ci/actions/setup@8f7833be6cbcbdef665beb72c6c8d6271e860cb9
+      with:
+        install_args: node
+        pnpm-install: "false"
+    - name: Enforce 100 source lines
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        BASE: ${{ inputs.base }}
+        SOURCE_LINES_EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        SCRIPT: ${{ github.action_path }}/../../scripts/source-lines.ts
+      run: mise x node -- node "$SCRIPT" --base "$BASE"

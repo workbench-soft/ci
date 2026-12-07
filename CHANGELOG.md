@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Source module size** reject new handwritten modules over 100 lines and growing legacy modules in repository-wide Checks; provide a standalone action and full debt audit.
+
 - **Release numbering** shallow checkouts now stop with recovery instructions instead of guessing a version when earlier tags are missing.
 
 - **Release notes** shallow checkouts now stop with instructions to fetch full history instead of silently omitting earlier commits.

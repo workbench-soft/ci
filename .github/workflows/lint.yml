@@ -20,6 +20,7 @@ concurrency:
 # The lint only reads the repo.
 permissions:
   contents: read
+  actions: read
 
 jobs:
   actionlint:
@@ -31,9 +32,16 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       # The repo checks its own setup action, so a break shows here before it reaches the app repos.
       - uses: ./actions/setup
       # The optional action must run without inputs on an ordinary hosted runner.
       - uses: ./actions/ios-trusted-root
+      - name: Enforce 100 source lines
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_LINES_EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: mise x node -- node scripts/source-lines.ts
       - run: mise run lint
       - run: mise run test
