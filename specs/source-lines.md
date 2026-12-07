@@ -13,8 +13,7 @@ without blocking unrelated releases.
 - A new file with 101 lines or a growing oversized file fails Checks.
 - A file at 100 lines passes. Comments, blanks and CRLF lines count.
 - The affected action invokes the guard for all Checks, including product-specific
-  Checks, not
-  release selection. Repositories without that action use the standalone action.
+  Checks, not release selection. Repositories without that action use the standalone action.
 - The full audit lists all outstanding oversized files with `--all`.
 - The integration test creates a real throwaway Git repository and covers
   the boundary, legacy reductions, growth, generated dependencies, spaces,
@@ -25,3 +24,26 @@ without blocking unrelated releases.
 Pinned action callers and nonstandard Checks need explicit migration. An
 organization-wide mandatory merge check requires GitHub administration access.
 Main-first delivery remains unchanged; existing publication gates stay in place.
+
+## Reviewed non-source repositories
+
+The organization inventory on 2026-12-07 contains 47 active repositories.
+The 42 source repositories use the guard in their validation workflows. These
+five repositories do not contain authored application source:
+
+| Repository | Reason |
+| --- | --- |
+| `farnear-site` | Generated deployment output from `farnear`. |
+| `aspirationstyle-site` | Generated deployment output from `aspirationstyle`. |
+| `medpoisk-site` | Generated deployment output from `medpoisk`. |
+| `songs` | Song metadata, lyrics, artwork and recordings. |
+| `voice-clips` | Empty repository. |
+
+The source repositories, not the generated mirrors, own the code checks. This
+inventory is not permission to add unchecked handwritten source. If a non-source
+repository gains source, it must adopt the guard and leave the inventory. New
+source repositories must adopt the guard when their CI is initialized. Review
+missing guards in the organization audit rather than silently excluding repos.
+
+Configuration coverage is distinct from a successful CI run. Review runner
+results and resolve genuine violations without disabling the guard.
