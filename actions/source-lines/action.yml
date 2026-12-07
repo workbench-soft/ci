@@ -1,6 +1,9 @@
 name: Source lines
-description: Rejects new handwritten source modules over 100 lines and growth of existing oversized modules.
+description: Enforces the 100-line limit, with an opt-in full-tree strict check.
 inputs:
+  strict:
+    description: Reject every oversized module, including existing debt.
+    default: "false"
   base:
     description: Optional base commit, otherwise use the last green Checks run or event base.
     default: ""
@@ -18,6 +21,7 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
+        SOURCE_LINES_STRICT: ${{ inputs.strict == 'true' || vars.SOURCE_LINES_STRICT == 'true' }}
         BASE: ${{ inputs.base }}
         SOURCE_LINES_EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         SCRIPT: ${{ github.action_path }}/../../scripts/source-lines.ts

@@ -20,15 +20,17 @@ test("source line limit accepts legacy debt but rejects new or growing modules",
     git("commit", "-qm", "fixture");
     return git("rev-parse", "HEAD");
   };
-  const check = (...args: string[]) => {
+  const env = { ...process.env, GITHUB_REPOSITORY: "", SOURCE_LINES_EVENT_BASE: "" };
+  const run = (strict: string, ...args: string[]) => {
     const result = spawnSync(process.execPath, [...process.execArgv, script, ...args], {
       cwd,
       encoding: "utf8",
-      env: { ...process.env, GITHUB_REPOSITORY: "", SOURCE_LINES_EVENT_BASE: "" },
+      env: { ...env, SOURCE_LINES_STRICT: strict },
     });
     assert.ifError(result.error);
     return result;
   };
+  const check = (...args: string[]) => run("false", ...args);
   git("init", "-q");
   git("config", "user.name", "Fixture");
   git("config", "user.email", "fixture@example.invalid");
@@ -46,6 +48,16 @@ test("source line limit accepts legacy debt but rejects new or growing modules",
   const audit = check("--all");
   assert.equal(audit.status, 1);
   assert.match(audit.stderr, /legacy\.ts.*119 lines/);
+  const strict = run("true", "--base", base, "--json");
+  assert.equal(strict.status, 1);
+  assert.deepEqual(JSON.parse(strict.stdout), {
+    mode: "strict",
+    total: 4,
+    checked: 4,
+    limit: 100,
+    violations: [{ path: "legacy.ts", lines: 119, previously: 0 }],
+    excessLines: 19,
+  });
   write("legacy.ts", 121);
   write("with space.swift", 101);
   commit();
