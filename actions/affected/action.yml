@@ -56,7 +56,7 @@ runs:
         SCRIPT: ${{ github.action_path }}/../../scripts/affected.ts
       run: mise x node -- node "$SCRIPT" --since "$SINCE" --product "$PRODUCT" --tag "$TAG"
     - name: Enforce 100 source lines
-      if: inputs.since == 'checks' && inputs.product == ''
+      if: inputs.since == 'checks'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
