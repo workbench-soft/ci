@@ -80,7 +80,8 @@ physical lines including comments and blank lines. The check fails a new
 oversized module or growth of an existing oversized module. Existing debt
 does not break an unrelated build; it can be reduced in small refactoring PRs.
 
-The repository-wide `affected` step runs this guard for `since: checks`.
+The `affected` step runs this guard for every `since: checks` invocation,
+including product-specific Checks.
 Pinned older revisions and checks that do not use that step must adopt
 `actions/source-lines` explicitly after a full-history checkout with
 `actions: read` permission.
