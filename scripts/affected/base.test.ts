@@ -3,8 +3,8 @@ import { checksBase, releaseBase } from "./base.ts";
 import { git, tryRun } from "./commands.ts";
 
 vi.mock("./commands.ts", () => ({
-  git: vi.fn(),
-  tryRun: vi.fn(),
+  git: vi.fn<typeof git>(),
+  tryRun: vi.fn<typeof tryRun>(),
 }));
 
 const head = "a".repeat(40);
