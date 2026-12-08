@@ -9,7 +9,18 @@ const script = action
   .split("      run: |\n")[1]!
   .split("\n    - name:")[0]!
   .replace(/^        /gm, "");
-const locales = ["en-US", "en-AU", "ru-RU", "de-DE", "fr-FR", "es-ES", "zh-CN", "ja-JP", "ko-KR", "no-NO"];
+const locales = [
+  "en-US",
+  "en-AU",
+  "ru-RU",
+  "de-DE",
+  "fr-FR",
+  "es-ES",
+  "zh-CN",
+  "ja-JP",
+  "ko-KR",
+  "no-NO",
+];
 let root: string;
 
 beforeEach(() => {
@@ -60,14 +71,17 @@ test("custom notes are used unchanged, including a directory with spaces", () =>
   expect(readdirSync(root)).not.toContain("play-whatsnew");
 });
 
-test.each(["missing", "empty", "unrelated", "blank", "whitespace"])(
+test.each(["missing", "empty", "unrelated", "blank", "whitespace", "mixed"])(
   "rejects %s custom notes before exposing an upload directory",
   (kind) => {
     const dir = join(root, "custom");
     if (kind !== "missing") mkdirSync(dir);
     if (kind === "unrelated") writeFileSync(join(dir, "README"), "Not a release note");
     if (kind === "blank") writeFileSync(join(dir, "whatsnew-en-US"), "");
-    if (kind === "whitespace") writeFileSync(join(dir, "whatsnew-en-US"), " \t\n");
+    if (kind === "whitespace" || kind === "mixed") {
+      writeFileSync(join(dir, "whatsnew-en-US"), " \t\n");
+    }
+    if (kind === "mixed") writeFileSync(join(dir, "whatsnew-fr-FR"), "Valid notes");
     const { result } = run(dir);
     expect(result.status).toBe(1);
     expect(result.stdout).toContain("::error::");
