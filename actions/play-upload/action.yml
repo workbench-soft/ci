@@ -40,6 +40,13 @@ runs:
         set -eu
         if [ -n "$NOTES_DIR" ]; then
           [ -d "$NOTES_DIR" ] || { echo "::error::notes_dir $NOTES_DIR is missing"; exit 1; }
+          found=false
+          for file in "$NOTES_DIR"/whatsnew-*; do
+            [ -f "$file" ] || continue
+            grep -q '[^[:space:]]' "$file" || { echo "::error::Empty Play release notes: $file"; exit 1; }
+            found=true
+          done
+          [ "$found" = true ] || { echo "::error::notes_dir has no whatsnew-* files"; exit 1; }
           echo "dir=$NOTES_DIR" >> "$GITHUB_OUTPUT"
           exit 0
         fi

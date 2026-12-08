@@ -213,6 +213,7 @@ jobs:
 
 - **Notes** the action writes `whatsnew-<locale>` for `en-US`, `en-AU`, `ru-RU`, `de-DE`, `fr-FR`, `es-ES`, `zh-CN`, `ja-JP`, `ko-KR` and `no-NO` from `actions/play-upload/notes.json`. A language missing from the listing still passes Play's check.
 - **Own notes** `notes_dir` points at a folder of the repo's own `whatsnew-*` files.
+  Custom notes must contain nonblank `whatsnew-*` files; an empty override fails before upload.
 - **Extras** `mapping_file` sends the R8 mapping. `changes_not_sent_for_review: "true"` uploads without a review request, for an app Play won't send on its own.
 - **Release** the upload goes out with `status: completed`, so a `production` track release starts at once.
 
