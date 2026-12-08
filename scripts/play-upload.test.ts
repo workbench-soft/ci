@@ -1,3 +1,4 @@
+import { equal } from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -46,7 +47,7 @@ function run(notesDir = "", notes = resolve("actions/play-upload/notes.json")) {
 
 test("shared notes produce all ten locale files with the specified text", () => {
   const { result, output } = run();
-  expect(result.status, result.stderr).toBe(0);
+  equal(result.status, 0, result.stderr);
   const dir = join(root, "play-whatsnew");
   const notes = JSON.parse(readFileSync("actions/play-upload/notes.json", "utf8")) as Record<
     string,
@@ -67,7 +68,7 @@ test("custom notes are used unchanged, including a directory with spaces", () =>
   const file = join(dir, "whatsnew-en-US");
   writeFileSync(file, "Custom release notes\n");
   const { result, output } = run(dir);
-  expect(result.status, result.stderr).toBe(0);
+  equal(result.status, 0, result.stderr);
   expect(readFileSync(file, "utf8")).toBe("Custom release notes\n");
   expect(readFileSync(output, "utf8").trim()).toBe(`dir=${dir.replaceAll("\\", "/")}`);
   expect(readdirSync(root)).not.toContain("play-whatsnew");
