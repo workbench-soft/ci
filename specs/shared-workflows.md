@@ -111,3 +111,19 @@ runners and its privileged job never checks out PR code. The merge API rejects
 a changed head. Regression fixtures cover patch, minor, major, mixed,
 unverified, unknown and human-authored commits. Agents wait for the proposed
 revision's checks and verify main after merge.
+
+## 2026-12-08 Affected uses the revision that passed Checks
+
+A successful callback can name a source revision older than its wrapper head.
+A push title can also contain a different commit SHA. Neither may replace
+proof of which revision passed.
+
+- Push, dispatch and schedule runs use their head SHA, not their title.
+- A `workflow_run` baseline requires exactly one full source SHA in its title.
+  Skip missing or ambiguous source SHAs and look for an older verified ancestor.
+- Ignore untrusted event types and invalid revision identifiers. If no verified
+  ancestor remains, run all checks instead of skipping a changed product.
+- Affected and the source-line guard share the same event-to-revision rule.
+  The source-line guard still excludes the current head from its ratchet baseline.
+- Acceptance covers ordinary titles containing SHAs, callback source selection,
+  missing and ambiguous callback titles, untrusted events and older-run fallback.

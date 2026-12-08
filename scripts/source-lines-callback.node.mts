@@ -31,6 +31,33 @@ test("untraceable callback is skipped in favor of an older checked ancestor", ()
   assert.equal(selectGreen(runs, head, ancestor), older);
 });
 
+test("ordinary runs use their own revision even if the title names another", () => {
+  for (const event of ["push", "workflow_dispatch", "schedule"]) {
+    const run = `${wrapper}\t${event}\tChecks ${source}`;
+    assert.equal(selectGreen(run, head, ancestor, true), wrapper);
+    assert.equal(selectGreen(run, head, ancestor), wrapper);
+  }
+});
+
+test("affected selection accepts checked HEAD but source ratchet does not", () => {
+  const runs = [`${head}\tpush\tChecks`, `${older}\tpush\tChecks`].join("\n");
+  const isAncestor = (sha: string) => sha === head || ancestor(sha);
+  assert.equal(selectGreen(runs, head, isAncestor, true), head);
+  assert.equal(selectGreen(runs, head, isAncestor), older);
+});
+
+test("affected selection skips invalid events, revisions and ambiguous callbacks", () => {
+  const invalid = [
+    `${wrapper}\tpull_request\tChecks`,
+    "not-a-sha\tpush\tChecks",
+    `${wrapper}\tworkflow_run\tRelease`,
+    `${wrapper}\tworkflow_run\tRelease ${source} ${older}`,
+  ].join("\r\n");
+  assert.equal(selectGreen(invalid, head, ancestor, true), undefined);
+  assert.equal(selectGreen(`${invalid}\n${older}\tpush\tChecks`, head, ancestor, true), older);
+  assert.equal(selectGreen(`${wrapper}\tworkflow_run\tRelease ${source}`, head, ancestor, true), source);
+});
+
 test("shallow Git history cannot silently establish a fallback baseline", (t) => {
   const root = mkdtempSync(join(tmpdir(), "source-lines-history-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));

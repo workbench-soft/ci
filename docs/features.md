@@ -14,6 +14,7 @@ Spec: [shared-workflows](../specs/shared-workflows.md).
 
 - **What it gives** CI of a repo runs the checks and the release of a product only when its files, or a package it depends on, changed. A docs push builds and ships no release.
 - **Where** a job adds `uses: workbench-soft/ci/actions/affected@main` and gates the others on its `run` output. Several products go in `.github/affected.json`.
+- **Baseline** only a verified checked ancestor can skip checks. Callback runs must name exactly one source SHA; ordinary runs use their own head SHA.
 - **Limits** a build that reads a file outside its packages and `paths` misses a rebuild until that file joins `paths` or `global`. A lockfile change runs everything.
 
 Spec: [shared-workflows](../specs/shared-workflows.md).

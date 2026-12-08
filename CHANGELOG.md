@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Affected checks** use the verified event revision shared with the source-line guard; skip untraceable callbacks rather than trusting their wrapper SHA.
+
 - **Source module size** test real shallow Git history rejection and the full-history first-parent fallback.
 
 - **Source module size** ignore successful callback runs without a unique checked source SHA instead of trusting the wrapper head.
