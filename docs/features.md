@@ -47,7 +47,7 @@ Spec: [ios-apps](../specs/ios-apps.md).
 
 - **What it gives** each nightly bundle reaches its Play track with What's New in 9 languages, so a production release shows notes.
 - **Where** the bundle step of an app's release workflow, `uses: workbench-soft/ci/actions/play-upload@main`.
-- **Limits** the shared text is one line per language. A repo with its own notes passes `notes_dir`.
+- **Limits** the shared text is one line per language. A repo with its own notes passes `notes_dir`; missing or blank `whatsnew-*` files stop the upload.
 
 Spec: [play-upload](../specs/play-upload.md).
 
