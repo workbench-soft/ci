@@ -54,7 +54,9 @@ test("shared notes produce all ten locale files with the specified text", () => 
   >;
   expect(readdirSync(dir).sort()).toEqual(locales.map((locale) => `whatsnew-${locale}`).sort());
   for (const locale of locales) {
-    expect(readFileSync(join(dir, `whatsnew-${locale}`), "utf8")).toBe(notes[locale.split("-")[0]!]);
+    expect(readFileSync(join(dir, `whatsnew-${locale}`), "utf8")).toBe(
+      notes[locale.split("-")[0]!],
+    );
   }
   expect(readFileSync(output, "utf8").trim()).toBe(`dir=${dir.replaceAll("\\", "/")}`);
 });
