@@ -2,79 +2,12 @@
 //   node affected.ts --since checks|release [--product <name>] [--tag <glob>] [--base <commit>]
 // Writes run, all, base, packages and filter to $GITHUB_OUTPUT and the reasons to $GITHUB_STEP_SUMMARY.
 // The plan sits in specs/affected-ci.md of the workspace repo.
-import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
-import { relative } from "node:path";
 import { parseArgs } from "node:util";
-import { type Config, type Pkg, decide, productOf } from "./affected/decide.ts";
-import { selectGreen } from "./source-lines-base.ts";
-
-const sh = (cmd: string, args: string[]) =>
-  execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-const tryRun = (cmd: string, args: string[]) => {
-  try {
-    return sh(cmd, args);
-  } catch {
-    return null;
-  }
-};
-const git = (...args: string[]) => tryRun("git", args);
-// On Windows pnpm is a .cmd shim, which only a shell starts. Quotes keep the globs and brackets away from the shell.
-const pnpm = (args: string[]) =>
-  execFileSync(`pnpm ${args.map((a) => `"${a}"`).join(" ")}`, { encoding: "utf8", shell: true });
-
-function ancestor(sha: string): boolean {
-  if (git("cat-file", "-e", `${sha}^{commit}`) === null)
-    git("fetch", "--quiet", "--no-tags", "origin", sha);
-  return git("merge-base", "--is-ancestor", sha, "HEAD") !== null;
-}
-
-// The newest green run of the same workflow on main whose commit sits under HEAD.
-function checksBase(workflowFile: string, head: string): [string | null, string] {
-  const repo = process.env.GITHUB_REPOSITORY;
-  if (!repo || !workflowFile) return [null, "no GitHub run to compare with, so every check runs"];
-  const file = workflowFile.split("/").pop();
-  const shas = tryRun("gh", [
-    "api",
-    `repos/${repo}/actions/workflows/${file}/runs?branch=main&status=success&per_page=30`,
-    "--jq",
-    ".workflow_runs[] | [.head_sha, .event, .display_title] | @tsv",
-  ]);
-  if (shas === null) return [null, `the runs of ${file} could not be read, so every check runs`];
-  const sha = selectGreen(
-    shas,
-    head,
-    (candidate) => candidate === head || ancestor(candidate),
-    true,
-  );
-  if (sha === head) return [sha, `${head} passed ${file} already`];
-  if (sha) return [sha, ""];
-  return [null, `no green ${file} run on main sits under ${head}, so every check runs`];
-}
-
-function releaseBase(tag: string): [string | null, string] {
-  const last = git("describe", "--tags", "--abbrev=0", "--match", tag, "HEAD");
-  if (last === null) return [null, `no tag matches ${tag}, so the whole product builds`];
-  return [git("rev-list", "-n", "1", last), ""];
-}
-
-function packages(filter: string[], ignore: string[]): Pkg[] {
-  if (!existsSync("pnpm-workspace.yaml")) return [];
-  const args = [
-    "list",
-    "-r",
-    "--depth",
-    "-1",
-    "--json",
-    ...filter,
-    ...ignore.map((g) => `--changed-files-ignore-pattern=${g}`),
-  ];
-  const list = JSON.parse(pnpm(args) || "[]") as { name: string; path: string }[];
-  const root = process.cwd();
-  return list
-    .map((p) => ({ name: p.name, dir: relative(root, p.path).replaceAll("\\", "/") }))
-    .filter((p) => p.dir !== "");
-}
+import { type Config, decide, productOf } from "./affected/decide.ts";
+import { checksBase, releaseBase } from "./affected/base.ts";
+import { git, sh } from "./affected/commands.ts";
+import { packages } from "./affected/packages.ts";
 
 const { values } = parseArgs({
   options: {
