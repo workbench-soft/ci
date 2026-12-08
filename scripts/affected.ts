@@ -41,7 +41,12 @@ function checksBase(workflowFile: string, head: string): [string | null, string]
     ".workflow_runs[] | [.head_sha, .event, .display_title] | @tsv",
   ]);
   if (shas === null) return [null, `the runs of ${file} could not be read, so every check runs`];
-  const sha = selectGreen(shas, head, (candidate) => candidate === head || ancestor(candidate), true);
+  const sha = selectGreen(
+    shas,
+    head,
+    (candidate) => candidate === head || ancestor(candidate),
+    true,
+  );
   if (sha === head) return [sha, `${head} passed ${file} already`];
   if (sha) return [sha, ""];
   return [null, `no green ${file} run on main sits under ${head}, so every check runs`];

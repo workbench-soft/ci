@@ -55,7 +55,10 @@ test("affected selection skips invalid events, revisions and ambiguous callbacks
   ].join("\r\n");
   assert.equal(selectGreen(invalid, head, ancestor, true), undefined);
   assert.equal(selectGreen(`${invalid}\n${older}\tpush\tChecks`, head, ancestor, true), older);
-  assert.equal(selectGreen(`${wrapper}\tworkflow_run\tRelease ${source}`, head, ancestor, true), source);
+  assert.equal(
+    selectGreen(`${wrapper}\tworkflow_run\tRelease ${source}`, head, ancestor, true),
+    source,
+  );
 });
 
 test("shallow Git history cannot silently establish a fallback baseline", (t) => {
