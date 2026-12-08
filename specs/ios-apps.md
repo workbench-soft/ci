@@ -133,3 +133,12 @@ Acceptance tests cover explicit `apple` and legacy `ios` module keys even when
 only Android is listed in `platforms`, and billing/update coordinates in the
 fixed Gradle build and version-catalog paths. Android-only modules remain
 reported. This is test coverage of the existing contract, not a simulator run.
+
+## 2026-12-08 Verify independent upload requests
+
+For successful Maestro flows, exercise all four combinations of the build
+upload flag and a nonempty purchase screenshot request. Each upload must
+follow its own request, with no upload when neither is requested. Repeat
+these combinations for failed, cancelled and skipped flows; neither upload
+may run. Evaluate the actual workflow conditions without contacting App Store
+Connect. This expands acceptance coverage without changing the workflow.

@@ -67,3 +67,24 @@ test("successful flows permit the requested uploads only", () => {
     }),
   ).toBe(false);
 });
+
+test.each(["success", "failure", "cancelled", "skipped"])(
+  "%s flows respect independent build and purchase screenshot requests",
+  (outcome) => {
+    for (const upload of [false, true]) {
+      for (const shots of ["", "purchase"]) {
+        const values = {
+          "inputs.upload": upload,
+          "inputs.iap_review_shots": shots,
+          "steps.maestro.outcome": outcome,
+        };
+        expect(evaluate(expression("Upload to App Store Connect", "if"), values)).toBe(
+          upload && outcome === "success",
+        );
+        expect(evaluate(expression("Upload the purchase review screenshots", "if"), values)).toBe(
+          shots !== "" && outcome === "success",
+        );
+      }
+    }
+  },
+);
