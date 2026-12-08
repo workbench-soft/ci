@@ -31,9 +31,17 @@ export function tree(ref: string): Map<string, Blob> {
   return result;
 }
 
-function count(text: string): number {
-  if (!text) return 0;
-  return text.split(/\r\n|\n|\r/).length - Number(/[\r\n]$/.test(text));
+export function countSourceLines(data: Uint8Array): number {
+  let lines = 0;
+  for (let i = 0; i < data.length; i++) {
+    const byte = data[i];
+    if (byte === 10 || byte === 13) {
+      lines++;
+      if (byte === 13 && data[i + 1] === 10) i++;
+    }
+  }
+  const last = data[data.length - 1];
+  return lines + Number(data.length > 0 && last !== 10 && last !== 13);
 }
 
 function readBatch(blobs: Blob[], counts: Map<string, number>): void {
@@ -52,7 +60,7 @@ function readBatch(blobs: Blob[], counts: Map<string, number>): void {
       data[end] !== 10
     )
       throw new Error(`Source lines: invalid Git blob response for ${sha}`);
-    counts.set(sha, count(data.toString("utf8", start, end)));
+    counts.set(sha, countSourceLines(data.subarray(start, end)));
     cursor = end + 1;
   }
 }

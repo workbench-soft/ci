@@ -23,7 +23,8 @@ Spec: [shared-workflows](../specs/shared-workflows.md).
 
 - **What it gives** both affected Checks and the standalone guard reject new
   or growing source modules above 100 lines. Strict mode also rejects existing
-  oversized modules.
+  oversized modules. The guard counts newline bytes without allocating a
+  decoded string or an array of lines for each blob.
 - **Where** pass `strict: "true"` or forward the repository variable from the
   caller workflow. The composite action preserves an inherited true value.
 - **Limits** strict mode requires clearing legacy source debt; no source cap
