@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Test independent iOS build and purchase screenshot requests across all four Maestro outcomes.
+
 - **Source module size** count newline bytes directly in Git blobs to avoid decoding and splitting source text.
 
 - Test the documented explicit Apple/iOS module keys and Android Gradle billing and update detection.
