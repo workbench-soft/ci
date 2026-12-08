@@ -126,3 +126,10 @@ flows, and both build and purchase-screenshot uploads require the Maestro
 step to succeed. Diagnostic-only runs may still continue and collect logs.
 Regression cases evaluate the actual workflow expressions for both gate
 values and successful, failed, skipped and cancelled flow outcomes.
+
+## 2026-12-08 Cover platform detection variants
+
+Acceptance tests cover explicit `apple` and legacy `ios` module keys even when
+only Android is listed in `platforms`, and billing/update coordinates in the
+fixed Gradle build and version-catalog paths. Android-only modules remain
+reported. This is test coverage of the existing contract, not a simulator run.

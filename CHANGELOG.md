@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Test the documented explicit Apple/iOS module keys and Android Gradle billing and update detection.
+
 - **Google Play upload** reject missing or blank custom release notes before the upload step; test the actual notes preparation script and all ten default locales.
 
 - **Affected checks** use the verified event revision shared with the source-line guard; skip untraceable callbacks rather than trusting their wrapper SHA.
