@@ -31,8 +31,14 @@ test("recognizes explicit Apple and legacy iOS module configuration keys", () =>
 
 test("reports Android billing and update coordinates from fixed Gradle paths", () => {
   write("ios/README", "");
-  write("android/app/build.gradle.kts", 'implementation("com.android.billingclient:billing:8.0.0")');
-  write("android/gradle/libs.versions.toml", 'update = { module = "com.google.android.play:app-update" }');
+  write(
+    "android/app/build.gradle.kts",
+    'implementation("com.android.billingclient:billing:8.0.0")',
+  );
+  write(
+    "android/gradle/libs.versions.toml",
+    'update = { module = "com.google.android.play:app-update" }',
+  );
   expect(scan(root).map((item) => item.id)).toEqual([
     "gradle:com.android.billingclient",
     "gradle:com.google.android.play:app-update",
