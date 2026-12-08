@@ -10,6 +10,9 @@ without blocking unrelated releases.
 
 - The guard reads tracked Git blobs for supported source extensions and skips
   dependencies, generated files and build caches.
+- Count physical lines directly in each blob's byte range. CRLF counts as one
+  separator; lone CR and LF count separately. Empty blobs count as zero.
+  Preserve unterminated final lines and ignore bytes outside the blob.
 - A new file with 101 lines or a growing oversized file fails Checks.
 - A file at 100 lines passes. Comments, blanks and CRLF lines count.
 - The affected action invokes the guard for all Checks, including product-specific
