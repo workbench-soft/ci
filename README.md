@@ -179,7 +179,7 @@ jobs:
   ios:
     uses: workbench-soft/ci/.github/workflows/ios-simulator.yml@main
     with:
-      kind: expo # or capacitor
+      kind: expo # or capacitor, or native for a Swift project under ios/
       app_dir: . # optional, such as apps/mobile
       # scheme, workspace, web_build, install_args, xcode and device are optional too
     secrets:
@@ -189,7 +189,7 @@ jobs:
 
 - **Check first** the `ios-check` job runs on the org's `CI_RUNNER` and stops the run before the macOS job when an item is missing.
 - **npm apps** an app with `package-lock.json` skips `pnpm install` and runs `cap` through `npm exec`. It passes `install_args: node` and installs in `web_build`, such as `npm ci && npm run build`.
-- **Build** `expo prebuild --platform ios`, or the web build with `cap sync ios`, then `pod install` and `xcodebuild` in Release for `iphonesimulator` with signing off.
+- **Build** `expo prebuild --platform ios`, or the web build with `cap sync ios`, or for `native` the Xcode project in git as it is, then `pod install` and `xcodebuild` in Release for `iphonesimulator` with signing off.
 - **Run** an iPhone simulator of the newest iOS boots, a plain model such as "iPhone 17 Pro" first and the foldable iPhone Duo last, the app launches for `launch.png`, and Maestro `cli-2.12.1` runs each flow under `e2e/maestro/`.
 - **Runner** the job runs on `[self-hosted, ios-vm]`, a Tart VM with Xcode on the owner's work Mac, at no GitHub minutes. A repo variable `CI_IOS_RUNNER` set to `["macos-latest"]` moves it to GitHub, where a minute counts as 10.
 - **Disk** the job first reads the runner's free disk. Below 25 GB it lists the biggest folders, then drops Xcode DerivedData, the simulator and pod caches, archives and runner logs over 3 days old, and the checkouts of other apps.

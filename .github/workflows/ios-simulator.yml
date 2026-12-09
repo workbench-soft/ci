@@ -1,12 +1,12 @@
 name: iOS simulator
 
-# Builds an Expo or Capacitor app for the iPhone simulator, launches it and runs its Maestro flows.
+# Builds an Expo, Capacitor or native Swift app for the iPhone simulator, launches it and runs its Maestro flows.
 # A macOS minute counts as 10 on a private repo, so callers start it by hand or on release.
 on:
   workflow_call:
     inputs:
       kind:
-        description: expo or capacitor
+        description: expo, capacitor or native. A native app keeps its Xcode project under ios/ in git.
         type: string
         required: true
       app_dir:
@@ -144,7 +144,7 @@ jobs:
         with:
           install_args: ${{ inputs.install_args }}
           # An npm app has package-lock.json and installs in its web_build, such as "npm ci && npm run build".
-          pnpm-install: ${{ hashFiles(format('{0}/package-lock.json', inputs.app_dir)) == '' }}
+          pnpm-install: ${{ inputs.kind != 'native' && hashFiles(format('{0}/package-lock.json', inputs.app_dir)) == '' }}
       - name: Load the build env
         env:
           BUILD_ENV: ${{ secrets.build_env }}
@@ -169,7 +169,8 @@ jobs:
               if [ -f package-lock.json ]; then cli=(npm exec --); fi
               if [ -d ios ]; then mise x -- "${cli[@]}" cap sync ios; else mise x -- "${cli[@]}" cap add ios; fi
               ;;
-            *) echo "::error::kind is $KIND, expected expo or capacitor"; exit 1 ;;
+            native) echo "The Xcode project sits in the repo, so only the build runs." ;;
+            *) echo "::error::kind is $KIND, expected expo, capacitor or native"; exit 1 ;;
           esac
       - name: Install the pods
         run: |
