@@ -4,13 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-const action = readFileSync(new URL("../actions/setup/action.yml", import.meta.url), "utf8");
+const path = new URL("../actions/setup/action.yml", import.meta.url);
+const action = readFileSync(path, "utf8").replaceAll("\r\n", "\n");
 const step = action.split("- name: Install the tools, one job at a time on the PC")[1] ?? "";
 const windows = step.split("- name: Install the tools\n")[0] ?? "";
 const shell = windows.match(/^\s+shell: (.*)\r?$/m)?.[1]?.trim();
 const expected = 'powershell -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"';
 
-it("uses a process-only policy for generated Windows scripts and retains the install mutex", () => {
+it("scopes Windows script policy and retains the install mutex", () => {
   expect(shell).toBe(expected);
   expect(windows).toContain("runner.os == 'Windows'");
   expect(windows).toContain("$ErrorActionPreference = 'Stop'");
@@ -21,7 +22,7 @@ it("uses a process-only policy for generated Windows scripts and retains the ins
   expect(windows).not.toMatch(/Set-ExecutionPolicy|Bypass|Unrestricted/);
 });
 
-it.skipIf(process.platform !== "win32")("runs a local script under a restricted parent policy", () => {
+it.skipIf(process.platform !== "win32")("runs under a restricted parent policy", () => {
   const temp = mkdtempSync(join(tmpdir(), "ci setup policy "));
   try {
     const path = join(temp, "runner step.ps1");

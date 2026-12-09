@@ -46,5 +46,11 @@ jobs:
       - uses: ./actions/source-lines
         env:
           SOURCE_LINES_STRICT: ${{ vars.SOURCE_LINES_STRICT }}
-      - run: mise run lint
+      - id: lint
+        run: mise run lint
+      - name: Show formatter changes after lint failure
+        if: failure() && steps.lint.outcome == 'failure'
+        run: |
+          mise x -- oxfmt .
+          git diff --
       - run: mise run test
