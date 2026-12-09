@@ -41,6 +41,10 @@ on:
         description: Once the flows pass, archive a signed App Store build and upload it to App Store Connect.
         type: boolean
         default: false
+      flows:
+        description: The Maestro flows folder, relative to app_dir. A repo with a second app keeps its flows apart.
+        type: string
+        default: e2e/maestro
       flows_gate:
         description: False allows diagnostic-only runs to continue after a failed flow. App Store uploads always require passing flows.
         type: boolean
@@ -289,10 +293,11 @@ jobs:
         id: maestro
         continue-on-error: ${{ !inputs.flows_gate && !inputs.upload }}
         env:
+          FLOWS: ${{ inputs.flows }}
           # The XCTest driver takes minutes to start in the ios-vm VM, past the 2 minute default.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
         run: |
-          if [ ! -d e2e/maestro ]; then echo "No e2e/maestro folder, so only the launch screenshot is taken."; exit 0; fi
+          if [ ! -d "$FLOWS" ]; then echo "No $FLOWS folder, so only the launch screenshot is taken."; exit 0; fi
           # The PC pins the same Maestro in the home mise config.
           tools="java@temurin-21 maestro@cli-2.12.1"
           # Word splitting turns the list into two tools.
@@ -302,7 +307,7 @@ jobs:
           mkdir -p "$out"
           status=0
           # shellcheck disable=SC2086
-          mise x $tools -- maestro --device "$SIM_UDID" test e2e/maestro \
+          mise x $tools -- maestro --device "$SIM_UDID" test "$FLOWS" \
             --format junit --output "$out/report.xml" \
             --test-output-dir "$out" --debug-output "$out/debug" || status=$?
           # takeScreenshot writes beside the flows on some versions, so the new pictures join the artifact.
