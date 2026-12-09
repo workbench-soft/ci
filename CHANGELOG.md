@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **iOS flows folder** `ios-simulator.yml` takes `flows`, the Maestro folder under `app_dir`, so a repo with two iOS apps runs each app's own flows.
+
 - **Reviewed setup pins** affected and source-lines use the merged Windows process-policy fix without following a mutable nested setup reference.
 
 - **Windows setup** run the local mise installer script with process-scoped RemoteSigned PowerShell policy. Keep the global install lock, failure propagation and enforced Group Policy intact.
