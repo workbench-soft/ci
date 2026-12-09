@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Reviewed setup pins** affected and source-lines use the merged Windows process-policy fix without following a mutable nested setup reference.
+
 - **Windows setup** run the local mise installer script with process-scoped RemoteSigned PowerShell policy. Keep the global install lock, failure propagation and enforced Group Policy intact.
 
 - Test independent iOS build and purchase screenshot requests across all four Maestro outcomes.

@@ -33,3 +33,11 @@ reviewed commit only after those checks pass.
 
 - [Setup source](https://github.com/workbench-soft/ci/blob/8f7833be6cbcbdef665beb72c6c8d6271e860cb9/actions/setup/action.yml).
 - [Nested mise action manifest](https://github.com/jdx/mise-action/blob/3277a0f272901982804abc53abd93520db809be4/action.yml).
+
+## 2026-12-09 Windows runner policy fix
+
+Both affected and source-lines now explicitly pin setup at
+`da9b5f5430e10b8fa536ce980474e22c8ff6451f`, the merged process-scoped RemoteSigned fix.
+The pinned mise action, job-local shims, global install mutex and all check
+decisions remain unchanged. No mutable nested action reference is introduced.
+The new setup revision is a parent of this pin update, not a self-reference.
