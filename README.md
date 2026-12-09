@@ -28,7 +28,9 @@ The setup step in a job, after `actions/checkout`:
 
 The action keeps mise shims under `runner.temp` for the whole job, the
 caller's steps too. On Windows it installs the tools one job at a time,
-since the PC runners share one mise folder.
+since the PC runners share one mise folder. The generated PowerShell installer
+script runs with process-scoped RemoteSigned policy; the user's and machine's
+policies remain unchanged, and Group Policy restrictions still apply.
 
 GitHub-hosted runners restore the mise tool cache and save it after installing
 the configured tools inside the mise action. The cache key includes
