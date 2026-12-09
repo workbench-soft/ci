@@ -57,6 +57,14 @@ on:
         description: Space separated product=screenshot pairs. Each in-app purchase gets that Maestro screenshot for App Review. Needs the ASC secrets.
         type: string
         default: ""
+      runner:
+        description: A JSON runner label list for the check job, such as ["ubuntu-latest"]. Empty takes the CI_RUNNER variable. A public repo needs a GitHub runner, since the PC runner group serves private repos only.
+        type: string
+        default: ""
+      ios_runner:
+        description: A JSON runner label list for the macOS job, such as ["macos-latest"]. Empty takes the CI_IOS_RUNNER variable, then the ios-vm VM.
+        type: string
+        default: ""
     secrets:
       IOS_TRUSTED_ROOT_CERTIFICATES:
         description: Independently approved PEM roots for a managed network; empty keeps standard simulator trust.
@@ -85,7 +93,7 @@ permissions:
 jobs:
   # A missing iOS plan fails here, on a cheap runner, before a macOS minute is spent.
   ios-check:
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","local"]') }}
+    runs-on: ${{ fromJSON(inputs.runner || vars.CI_RUNNER || '["self-hosted","local"]') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -100,8 +108,9 @@ jobs:
   simulator:
     needs: ios-check
     # The Tart VM on the owner's work Mac carries ios-vm and costs no GitHub minutes.
-    # CI_IOS_RUNNER set to '["macos-latest"]' moves the job back to GitHub at 10x the minutes.
-    runs-on: ${{ fromJSON(vars.CI_IOS_RUNNER || '["self-hosted","ios-vm"]') }}
+    # The ios_runner input or CI_IOS_RUNNER set to '["macos-latest"]' moves the job back to GitHub at 10x the minutes
+    # on a private repo. A public repo pays no minutes there.
+    runs-on: ${{ fromJSON(inputs.ios_runner || vars.CI_IOS_RUNNER || '["self-hosted","ios-vm"]') }}
     timeout-minutes: 60
     env:
       # mise x installs only what install_args named, so a tool the build skips costs no minutes.

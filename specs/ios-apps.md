@@ -142,3 +142,13 @@ follow its own request, with no upload when neither is requested. Repeat
 these combinations for failed, cancelled and skipped flows; neither upload
 may run. Evaluate the actual workflow conditions without contacting App Store
 Connect. This expands acceptance coverage without changing the workflow.
+
+## 2026-12-09 Runner inputs for a public repo
+
+- **Why** Workbench Games sits in the public repo `workbench-soft.github.io`.
+  The PC runner group serves private repos only, so the `ios-check` job and
+  the macOS job need GitHub runners there.
+- **Change** `ios-simulator.yml` takes `runner` and `ios_runner`, JSON label
+  lists. Each one wins over the `CI_RUNNER` and `CI_IOS_RUNNER` variables, and
+  an empty input keeps today's choice. Callers that pass neither see no change.
+- **Docs** the iOS section of `README.md`.
