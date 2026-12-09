@@ -1,0 +1,45 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, it } from "vitest";
+
+const action = readFileSync(new URL("../actions/setup/action.yml", import.meta.url), "utf8");
+const step = action.split("- name: Install the tools, one job at a time on the PC")[1] ?? "";
+const windows = step.split("- name: Install the tools\n")[0] ?? "";
+const shell = windows.match(/^\s+shell: (.*)\r?$/m)?.[1]?.trim();
+const expected = 'powershell -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"';
+
+it("uses a process-only policy for generated Windows scripts and retains the install mutex", () => {
+  expect(shell).toBe(expected);
+  expect(windows).toContain("runner.os == 'Windows'");
+  expect(windows).toContain("$ErrorActionPreference = 'Stop'");
+  expect(windows).toContain("Global\\WorkbenchSoftMiseInstall");
+  expect(windows).toContain("$mutex.ReleaseMutex()");
+  expect(windows).toContain("$mutex.Dispose()");
+  expect(windows).toContain("if ($LASTEXITCODE -ne 0)");
+  expect(windows).not.toMatch(/Set-ExecutionPolicy|Bypass|Unrestricted/);
+});
+
+it.skipIf(process.platform !== "win32")("runs a local script under a restricted parent policy", () => {
+  const temp = mkdtempSync(join(tmpdir(), "ci setup policy "));
+  try {
+    const path = join(temp, "runner step.ps1");
+    writeFileSync(path, "Get-ExecutionPolicy -Scope Process\nexit 17\n");
+    expect(shell).toBe(expected);
+    const result = spawnSync(
+      "powershell",
+      ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned", "-File", path],
+      {
+        env: { ...process.env, PSExecutionPolicyPreference: "Restricted" },
+        encoding: "utf8",
+        timeout: 30_000,
+      },
+    );
+    expect(result.error).toBeUndefined();
+    expect(result.status, result.stderr).toBe(17);
+    expect(result.stdout.trim()).toBe("RemoteSigned");
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});

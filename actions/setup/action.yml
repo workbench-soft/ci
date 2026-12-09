@@ -26,11 +26,13 @@ runs:
         install_args: ${{ inputs.install_args }}
     - name: Install the tools, one job at a time on the PC
       if: runner.environment != 'github-hosted' && runner.os == 'Windows'
+      # The runner writes a local .ps1. Scope its policy to this process, not the user or machine.
       # Windows PowerShell ships with Windows, and pwsh may be missing on the runner.
-      shell: powershell
+      shell: powershell -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"
       env:
         MISE_INSTALL_ARGS: ${{ inputs.install_args }}
       run: |
+        $ErrorActionPreference = 'Stop'
         $mutex = [System.Threading.Mutex]::new($false, 'Global\WorkbenchSoftMiseInstall')
         $acquired = $false
         try {

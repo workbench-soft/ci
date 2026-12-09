@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Windows setup** run the local mise installer script with process-scoped RemoteSigned PowerShell policy. Keep the global install lock, failure propagation and enforced Group Policy intact.
+
 - Test independent iOS build and purchase screenshot requests across all four Maestro outcomes.
 
 - **Source module size** count newline bytes directly in Git blobs to avoid decoding and splitting source text.
