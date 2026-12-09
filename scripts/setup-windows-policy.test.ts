@@ -38,7 +38,7 @@ it.skipIf(process.platform !== "win32")("runs under a restricted parent policy",
       },
     );
     expect(result.error).toBeUndefined();
-    expect(result.status, result.stderr).toBe(17);
+    expect(result.status).toBe(17);
     expect(result.stdout.trim()).toBe("RemoteSigned");
   } finally {
     rmSync(temp, { recursive: true, force: true });
