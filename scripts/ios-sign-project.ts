@@ -3,9 +3,35 @@
 // would reach the Swift packages too, and they take no provisioning profile.
 import { readFileSync, writeFileSync } from "node:fs";
 
-const [file, bundleId, team, profile] = process.argv.slice(2);
-if (!file || !bundleId || !team || !profile)
-  throw new Error("Pass the pbxproj, the bundle id, the team and the profile name");
+const usage =
+  "Usage: node scripts/ios-sign-project.ts <project.pbxproj> <bundle id> <team> <profile name>";
+const args = process.argv.slice(2);
+if (args.length === 1 && (args[0] === "--help" || args[0] === "-h")) {
+  console.log(usage);
+  process.exit(0);
+}
+const [file, bundleId, team, profile] = args;
+if (args.length !== 4 || !file || !bundleId || !team || !profile) {
+  console.error(usage);
+  process.exit(2);
+}
+
+function fail(message: string): never {
+  console.error(`ios-sign-project: ${message}`);
+  process.exit(1);
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function readProject(path: string): string {
+  try {
+    return readFileSync(path, "utf8");
+  } catch (error) {
+    return fail(`Cannot read project: ${errorMessage(error)}`);
+  }
+}
 
 const keys = [
   "CODE_SIGN_STYLE",
@@ -16,7 +42,7 @@ const keys = [
 ];
 const settings = `CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = ${team}; CODE_SIGN_IDENTITY = "Apple Distribution"; PROVISIONING_PROFILE_SPECIFIER = "${profile}";`;
 let count = 0;
-const out = readFileSync(file, "utf8").replace(
+const out = readProject(file).replace(
   /buildSettings = \{([\s\S]*?)\n(\s*)\};/g,
   (block, body: string, indent: string) => {
     if (
@@ -33,6 +59,10 @@ const out = readFileSync(file, "utf8").replace(
   },
 );
 if (count === 0)
-  throw new Error(`No build configuration of ${file} has PRODUCT_BUNDLE_IDENTIFIER ${bundleId}`);
-writeFileSync(file, out);
+  fail(`No build configuration of ${file} has PRODUCT_BUNDLE_IDENTIFIER ${bundleId}`);
+try {
+  writeFileSync(file, out);
+} catch (error) {
+  fail(`Cannot write project: ${errorMessage(error)}`);
+}
 console.log(`Manual App Store signing on ${count} configurations of ${bundleId}`);
