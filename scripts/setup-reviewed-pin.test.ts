@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-const reviewed = "da9b5f5430e10b8fa536ce980474e22c8ff6451f";
+const reviewed = "462b60b9d1cbed1704277fdb8f89bb8500fa4344";
 
 for (const action of ["affected", "source-lines"]) {
   it(`${action} uses the same immutable reviewed setup revision`, () => {

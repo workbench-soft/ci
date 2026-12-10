@@ -13,7 +13,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: workbench-soft/ci/actions/setup@da9b5f5430e10b8fa536ce980474e22c8ff6451f
+    - uses: workbench-soft/ci/actions/setup@462b60b9d1cbed1704277fdb8f89bb8500fa4344
       with:
         install_args: node
         pnpm-install: "false"
