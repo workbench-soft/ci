@@ -22,6 +22,14 @@ it("scopes Windows script policy and retains the install mutex", () => {
   expect(windows).not.toMatch(/Set-ExecutionPolicy|Bypass|Unrestricted/);
 });
 
+it("checks the selected Node and pnpm binaries before waiting for the install mutex", () => {
+  expect(windows).toContain("mise which $tool");
+  expect(windows).toContain("Test-Path -LiteralPath $resolved -PathType Leaf");
+  expect(windows).toContain("$tools.Count -gt 0");
+  expect(windows.indexOf("if ($ready)")).toBeLessThan(windows.indexOf("$mutex.WaitOne"));
+  expect(windows).toContain("mise install @tools");
+});
+
 it.skipIf(process.platform !== "win32")("runs under a restricted parent policy", () => {
   const temp = mkdtempSync(join(tmpdir(), "ci setup policy "));
   try {
