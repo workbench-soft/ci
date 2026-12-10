@@ -33,13 +33,31 @@ runs:
         MISE_INSTALL_ARGS: ${{ inputs.install_args }}
       run: |
         $ErrorActionPreference = 'Stop'
+        $tools = @($env:MISE_INSTALL_ARGS -split '\s+' | Where-Object { $_ })
+        if ($tools.Count -gt 0 -and -not ($tools | Where-Object { $_ -notin 'node', 'pnpm' })) {
+          $ready = $true
+          foreach ($tool in $tools) {
+            try {
+              $resolved = & mise which $tool 2>$null
+              if ($LASTEXITCODE -ne 0 -or -not $resolved -or -not (Test-Path -LiteralPath $resolved -PathType Leaf)) {
+                $ready = $false
+              }
+            } catch {
+              $ready = $false
+            }
+          }
+          if ($ready) {
+            Write-Output "Requested mise tools already installed: $($tools -join ', ')"
+            return
+          }
+        }
         $mutex = [System.Threading.Mutex]::new($false, 'Global\WorkbenchSoftMiseInstall')
         $acquired = $false
         try {
           try { $acquired = $mutex.WaitOne([TimeSpan]::FromMinutes(30)) }
           catch [System.Threading.AbandonedMutexException] { $acquired = $true }
           if (-not $acquired) { throw 'Timed out waiting for the shared mise install lock' }
-          & mise install @($env:MISE_INSTALL_ARGS -split '\s+' | Where-Object { $_ })
+          & mise install @tools
           if ($LASTEXITCODE -ne 0) { throw "mise install failed with exit code $LASTEXITCODE" }
         } finally {
           if ($acquired) { $mutex.ReleaseMutex() }
