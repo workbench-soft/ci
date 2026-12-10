@@ -66,10 +66,20 @@ async function versionsOf(bundleId: string): Promise<Version[] | null> {
   }));
 }
 
+const usage = "Usage: node scripts/ios-version.ts <bundle id> <version>";
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const [bundleId = "", pinned = ""] = process.argv.slice(2);
-  const versions = await versionsOf(bundleId);
-  const next = versions ? pick(pinned, versions) : pinned;
-  if (next !== pinned) console.error(`Apple closed ${pinned}, so this build takes ${next}`);
-  console.log(next);
+  const args = process.argv.slice(2);
+  if (args.length === 1 && (args[0] === "--help" || args[0] === "-h")) {
+    console.log(usage);
+  } else if (args.length !== 2 || args.some((arg) => !arg.trim() || arg.startsWith("-"))) {
+    console.error(usage);
+    process.exitCode = 2;
+  } else {
+    const [bundleId = "", pinned = ""] = args;
+    const versions = await versionsOf(bundleId);
+    const next = versions ? pick(pinned, versions) : pinned;
+    if (next !== pinned) console.error(`Apple closed ${pinned}, so this build takes ${next}`);
+    console.log(next);
+  }
 }
