@@ -1,0 +1,45 @@
+name: App Store screenshots
+description: Puts the listed Maestro screenshots, sized for the iPhone 6.9 inch display, on the App Store version being prepared.
+inputs:
+  bundle_id:
+    description: The app's bundle id.
+    required: true
+  shots_dir:
+    description: The folder that holds the Maestro screenshots.
+    required: true
+  shots:
+    description: Space separated screenshot names in store order, such as home.png songs.png.
+    required: true
+  asc_key_p8:
+    description: The App Store Connect API key, the text of the .p8 file.
+    required: true
+  asc_key_id:
+    description: The API key id.
+    required: true
+  asc_issuer_id:
+    description: The API issuer id.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Upload the store screenshots
+      shell: bash
+      env:
+        ASC_API_KEY_P8: ${{ inputs.asc_key_p8 }}
+        ASC_API_KEY_ID: ${{ inputs.asc_key_id }}
+        ASC_API_ISSUER_ID: ${{ inputs.asc_issuer_id }}
+        BUNDLE_ID: ${{ inputs.bundle_id }}
+        SHOTS_DIR: ${{ inputs.shots_dir }}
+        SHOTS: ${{ inputs.shots }}
+        SCRIPTS: ${{ github.action_path }}/../../scripts
+      run: |
+        # The simulator draws 1206x2622 on a 6.3 inch iPhone; the store takes 1320x2868 JPEGs without alpha.
+        out="$RUNNER_TEMP/app-store-shots"
+        mkdir -p "$out"
+        names=()
+        for shot in $SHOTS; do
+          name="${shot%.*}.jpg"
+          sips -z 2868 1320 -s format jpeg "$SHOTS_DIR/$shot" --out "$out/$name" >/dev/null
+          names+=("$name")
+        done
+        node "$SCRIPTS/app-store-shots.ts" "$BUNDLE_ID" "$out" "${names[@]}"

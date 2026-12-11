@@ -152,3 +152,9 @@ Connect. This expands acceptance coverage without changing the workflow.
   lists. Each one wins over the `CI_RUNNER` and `CI_IOS_RUNNER` variables, and
   an empty input keeps today's choice. Callers that pass neither see no change.
 - **Docs** the iOS section of `README.md`.
+
+### 2026-12-11 store screenshots from the flows
+
+- **Why** the org artifact storage is full, so the SongCatcher flow screenshots passed on the Mac and never left it. A new app needs them on its first version.
+- **Change** `ios-simulator.yml` takes `app_store_shots`, such as `songcatcher-home.png songcatcher-songs.png`. `actions/app-store-shots` scales them with `sips` to 1320x2868 JPEG and `scripts/app-store-shots.ts` uploads them to the `APP_IPHONE_67` set of the primary language. A set with shots keeps them. `scripts/asc-api.ts` now holds the token, the call and the upload that `iap-review-shots.ts` had inline.
+- **Docs** README, CHANGELOG, `docs/features.md`.
