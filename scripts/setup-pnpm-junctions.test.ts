@@ -7,12 +7,13 @@ import { expect, it } from "vitest";
 
 // NODE_OPTIONS reads a backslash inside quotes as an escape, so the path takes forward slashes,
 // as cygpath -m gives the action.
-const preload = fileURLToPath(new URL("../actions/setup/pnpm-junctions.cjs", import.meta.url))
-  .replaceAll("\\", "/");
+const preload = fileURLToPath(
+  new URL("../actions/setup/pnpm-junctions.cjs", import.meta.url),
+).replaceAll("\\", "/");
 const action = readFileSync(new URL("../actions/setup/action.yml", import.meta.url), "utf8");
 
 it("loads the junction preload for every Node process of a Windows job", () => {
-  expect(action).toContain('$GITHUB_ACTION_PATH/pnpm-junctions.cjs');
+  expect(action).toContain("$GITHUB_ACTION_PATH/pnpm-junctions.cjs");
   expect(action).toContain('export NODE_OPTIONS="--require \\"$preload\\" ${NODE_OPTIONS:-}"');
   expect(action).toContain('echo "NODE_OPTIONS=$NODE_OPTIONS" >> "$GITHUB_ENV"');
 });
