@@ -57,6 +57,10 @@ on:
         description: Space separated product=screenshot pairs. Each in-app purchase gets that Maestro screenshot for App Review. Needs the ASC secrets.
         type: string
         default: ""
+      app_store_shots:
+        description: Space separated Maestro screenshots in store order. They go on the iPhone 6.9 inch set of the version being prepared. Needs the ASC secrets.
+        type: string
+        default: ""
       runner:
         description: A JSON runner label list for the check job, such as ["ubuntu-latest"]. Empty takes the CI_RUNNER variable. A public repo needs a GitHub runner, since the PC runner group serves private repos only.
         type: string
@@ -398,6 +402,16 @@ jobs:
           bundle_id: ${{ env.APP_ID }}
           shots_dir: ${{ env.IOS_OUT }}/maestro
           shots: ${{ inputs.iap_review_shots }}
+          asc_key_p8: ${{ secrets.ASC_API_KEY_P8 }}
+          asc_key_id: ${{ secrets.ASC_API_KEY_ID }}
+          asc_issuer_id: ${{ secrets.ASC_API_ISSUER_ID }}
+      - name: Upload the store screenshots
+        if: inputs.app_store_shots != '' && steps.maestro.outcome == 'success'
+        uses: workbench-soft/ci/actions/app-store-shots@main
+        with:
+          bundle_id: ${{ env.APP_ID }}
+          shots_dir: ${{ env.IOS_OUT }}/maestro
+          shots: ${{ inputs.app_store_shots }}
           asc_key_p8: ${{ secrets.ASC_API_KEY_P8 }}
           asc_key_id: ${{ secrets.ASC_API_KEY_ID }}
           asc_issuer_id: ${{ secrets.ASC_API_ISSUER_ID }}

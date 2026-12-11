@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Store screenshots** `ios-simulator.yml` takes `app_store_shots`, and `actions/app-store-shots` puts those Maestro screenshots, at 1320x2868, on the iPhone 6.9 inch set of the version being prepared, since a full artifact storage keeps them in CI. `scripts/asc-api.ts` holds the API calls both screenshot scripts share.
+
 - **iOS flows folder** `ios-simulator.yml` takes `flows`, the Maestro folder under `app_dir`, so a repo with two iOS apps runs each app's own flows.
 
 - **Reviewed setup pins** affected and source-lines use the merged Windows process-policy fix without following a mutable nested setup reference.
