@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Junctions on Windows** `actions/setup` loads `pnpm-junctions.cjs` through `NODE_OPTIONS`, so pnpm links package folders with junctions. Elevated runners on Windows build 26300 can't follow the true symlinks pnpm 11 made, which failed neuroigry Release 48767237215 with `UNKNOWN: unknown error, open`.
+
 - **Hoisted retry on Windows** the second `pnpm install` of `actions/setup` uses `node-linker=hoisted`, since a fresh isolated `node_modules` failed on FENRIR too.
 
 - **Fresh node_modules on Windows** when `pnpm install` fails, `actions/setup` moves `node_modules` aside and installs once more. On FENRIR, medpoisk Release 48763284952 failed with `UNKNOWN: unknown error, open` on links an elevated runner can't follow.
