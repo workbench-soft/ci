@@ -65,7 +65,18 @@ on:
         description: A JSON runner label list for the macOS job, such as ["macos-latest"]. Empty takes the CI_IOS_RUNNER variable, then the ios-vm VM.
         type: string
         default: ""
+      repository:
+        description: The owner/name of the app repo to build. Empty builds the calling repo. A public repo builds a private app this way at no macOS minutes.
+        type: string
+        default: ""
+      ref:
+        description: The commit or branch of repository to build. Empty takes its default branch, or the calling ref.
+        type: string
+        default: ""
     secrets:
+      checkout_token:
+        description: A read-only token for repository when it is private.
+        required: false
       IOS_TRUSTED_ROOT_CERTIFICATES:
         description: Independently approved PEM roots for a managed network; empty keeps standard simulator trust.
         required: false
@@ -97,6 +108,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.repository || github.repository }}
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.checkout_token || github.token }}
+          persist-credentials: false
       - uses: workbench-soft/ci/actions/setup@main
         with:
           install_args: node
@@ -143,6 +159,11 @@ jobs:
           done
           echo "Free after the cleanup: $(free_gb) GB"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.repository || github.repository }}
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.checkout_token || github.token }}
+          persist-credentials: false
       - name: Pick the output folder and Xcode
         working-directory: .
         env:
