@@ -85,6 +85,13 @@ runs:
         store="$(cygpath -w "$(dirname "$(dirname "$RUNNER_WORKSPACE")")")\\_pnpm-store"
         # The later steps of the job run pnpm too, and pnpm refuses a store other than the install's.
         { echo "pnpm_config_store_dir=$store"; echo "pnpm_config_package_import_method=copy"; } >> "$GITHUB_ENV"
+        # pnpm links each package folder with a true symlink when the process may make one, and an
+        # elevated runner may. Windows 11 build 26300 then refuses to let it follow that link, and
+        # pnpm reads it as "UNKNOWN: unknown error, open". The preload makes junctions instead, for
+        # this install and each later Node process of the job.
+        preload="$(cygpath -m "$GITHUB_ACTION_PATH/pnpm-junctions.cjs")"
+        export NODE_OPTIONS="--require \"$preload\" ${NODE_OPTIONS:-}"
+        echo "NODE_OPTIONS=$NODE_OPTIONS" >> "$GITHUB_ENV"
         # The job start hook of local-ci deletes _trash-* folders beside the checkouts.
         trash_node_modules() {
           mv node_modules "$(dirname "$RUNNER_WORKSPACE")/_trash-$(date +%Y%m%d%H%M%S)-node_modules-$(basename "$RUNNER_WORKSPACE")"
@@ -93,9 +100,9 @@ runs:
           pnpm_config_store_dir="$store" pnpm_config_package_import_method=copy mise x -- pnpm install --frozen-lockfile
         }
         if [ -d node_modules ] && [ ! -e node_modules/.ci-store ]; then trash_node_modules; fi
-        # On FENRIR the elevated runners can't follow the links of an isolated node_modules, even the
-        # ones pnpm just made, and pnpm reads it as "UNKNOWN: unknown error, open". The hoisted layout
-        # puts each package in a real folder, so a failed install tries once more with it.
+        # A node_modules left by a run before the preload still holds true symlinks the elevated
+        # runners can't follow. A failed install moves it aside and tries once more, hoisted, so
+        # fewer links remain.
         if ! pnpm_install; then
           echo "::warning::pnpm install failed, installing again into a fresh hoisted node_modules"
           if [ -d node_modules ]; then trash_node_modules; fi
