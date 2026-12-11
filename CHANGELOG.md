@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Hoisted retry on Windows** the second `pnpm install` of `actions/setup` uses `node-linker=hoisted`, since a fresh isolated `node_modules` failed on FENRIR too.
+
 - **Fresh node_modules on Windows** when `pnpm install` fails, `actions/setup` moves `node_modules` aside and installs once more. On FENRIR, medpoisk Release 48763284952 failed with `UNKNOWN: unknown error, open` on links an elevated runner can't follow.
 
 - **Store screenshots** `ios-simulator.yml` takes `app_store_shots`, and `actions/app-store-shots` puts those Maestro screenshots, at 1320x2868, on the iPhone 6.9 inch set of the version being prepared, since a full artifact storage keeps them in CI. `scripts/asc-api.ts` holds the API calls both screenshot scripts share.
