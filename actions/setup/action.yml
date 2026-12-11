@@ -85,10 +85,20 @@ runs:
         store="$(cygpath -w "$(dirname "$(dirname "$RUNNER_WORKSPACE")")")\\_pnpm-store"
         # The later steps of the job run pnpm too, and pnpm refuses a store other than the install's.
         { echo "pnpm_config_store_dir=$store"; echo "pnpm_config_package_import_method=copy"; } >> "$GITHUB_ENV"
-        if [ -d node_modules ] && [ ! -e node_modules/.ci-store ]; then
-          # The job start hook of local-ci deletes _trash-* folders beside the checkouts.
-          trash="$(dirname "$RUNNER_WORKSPACE")/_trash-$(date +%Y%m%d%H%M%S)-node_modules-$(basename "$RUNNER_WORKSPACE")"
-          mv node_modules "$trash"
+        # The job start hook of local-ci deletes _trash-* folders beside the checkouts.
+        trash_node_modules() {
+          mv node_modules "$(dirname "$RUNNER_WORKSPACE")/_trash-$(date +%Y%m%d%H%M%S)-node_modules-$(basename "$RUNNER_WORKSPACE")"
+        }
+        pnpm_install() {
+          pnpm_config_store_dir="$store" pnpm_config_package_import_method=copy mise x -- pnpm install --frozen-lockfile
+        }
+        if [ -d node_modules ] && [ ! -e node_modules/.ci-store ]; then trash_node_modules; fi
+        # Windows build 26300 refuses an elevated process that follows a link a plain process made,
+        # and pnpm reads it as "UNKNOWN: unknown error, open". Once a runner turns elevated, the links
+        # of its old node_modules fail so, and a fresh one gets links the runner made itself.
+        if ! pnpm_install; then
+          echo "::warning::pnpm install failed, installing again into a fresh node_modules"
+          if [ -d node_modules ]; then trash_node_modules; fi
+          pnpm_install
         fi
-        pnpm_config_store_dir="$store" pnpm_config_package_import_method=copy mise x -- pnpm install --frozen-lockfile
         touch node_modules/.ci-store
