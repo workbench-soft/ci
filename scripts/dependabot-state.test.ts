@@ -20,6 +20,12 @@ test("current head SHA is used for guarded merge despite earlier event", () => {
   expect(r.trace).toContain("merge:verified-new-head");
   expect(r.trace).not.toContain("merge:tested");
 });
+test("commit list for a different head blocks merge and dispatch", () => {
+  const r = decide([], { head: "current-head", commitHead: "different-head" });
+  expect(r.status).toBe(0);
+  expect(r.output).toContain("Commit list does not match the current PR head.");
+  expect(r.trace).toBe("");
+});
 test("unsigned, unclassified or human changes never merge", () => {
   for (const opt of [{ unsigned: true }, { unclassified: true }, { human: true }]) {
     const r = decide([], opt);
