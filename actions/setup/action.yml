@@ -93,12 +93,13 @@ runs:
           pnpm_config_store_dir="$store" pnpm_config_package_import_method=copy mise x -- pnpm install --frozen-lockfile
         }
         if [ -d node_modules ] && [ ! -e node_modules/.ci-store ]; then trash_node_modules; fi
-        # Windows build 26300 refuses an elevated process that follows a link a plain process made,
-        # and pnpm reads it as "UNKNOWN: unknown error, open". Once a runner turns elevated, the links
-        # of its old node_modules fail so, and a fresh one gets links the runner made itself.
+        # On FENRIR the elevated runners can't follow the links of an isolated node_modules, even the
+        # ones pnpm just made, and pnpm reads it as "UNKNOWN: unknown error, open". The hoisted layout
+        # puts each package in a real folder, so a failed install tries once more with it.
         if ! pnpm_install; then
-          echo "::warning::pnpm install failed, installing again into a fresh node_modules"
+          echo "::warning::pnpm install failed, installing again into a fresh hoisted node_modules"
           if [ -d node_modules ]; then trash_node_modules; fi
-          pnpm_install
+          echo "pnpm_config_node_linker=hoisted" >> "$GITHUB_ENV"
+          pnpm_config_node_linker=hoisted pnpm_install
         fi
         touch node_modules/.ci-store
