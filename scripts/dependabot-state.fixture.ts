@@ -6,6 +6,7 @@ import { join } from "node:path";
 type Run = { id: number; status: string; conclusion: string | null; head_branch?: string };
 type Options = {
   head?: string;
+  commitHead?: string;
   major?: boolean;
   allowMajor?: boolean;
   labels?: string[];
@@ -32,6 +33,7 @@ export function decide(runs: Run[], options: Options = {}) {
     ],
     commits: [
       {
+        sha: options.commitHead ?? options.head ?? "tested",
         author: { login: bot },
         commit: {
           verification: { verified: !options.unsigned },

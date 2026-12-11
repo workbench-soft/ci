@@ -8,6 +8,11 @@ pr=$(gh api "repos/$GH_REPO/pulls?head=$GITHUB_REPOSITORY_OWNER:$BRANCH&state=op
 [ -n "$pr" ] || { say "No eligible open Dependabot PR." stop; exit 0; }
 read -r number SHA BASE <<< "$pr"
 commits=$(gh api "repos/$GH_REPO/pulls/$number/commits?per_page=100")
+# The commit list and the guarded merge must refer to the same head.
+if ! jq -e --arg head "$SHA" 'last.sha == $head' <<< "$commits" >/dev/null; then
+  say "Commit list does not match the current PR head." stop
+  exit 0
+fi
 # dependency-policy-start: signed bot metadata is always required.
 if ! jq -e 'length > 0 and length < 100 and all(.[];
   (.author.login == "dependabot[bot]" and .commit.verification.verified == true and
