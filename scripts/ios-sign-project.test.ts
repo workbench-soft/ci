@@ -82,7 +82,9 @@ describe("ios-sign-project CLI", () => {
     withProject((path) => {
       const result = run(path, bundle, team, profile);
       expect(result.status).toBe(0);
-      expect(result.stdout.trim()).toBe(`Manual App Store signing on 1 configurations of ${bundle}`);
+      expect(result.stdout.trim()).toBe(
+        `Manual App Store signing on 1 configurations of ${bundle}`,
+      );
       const contents = readFileSync(path, "utf8");
       expect(contents).toContain(`DEVELOPMENT_TEAM = ${team};`);
       expect(contents).toContain(`PROVISIONING_PROFILE_SPECIFIER = "${profile}";`);
