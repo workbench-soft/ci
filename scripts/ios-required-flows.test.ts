@@ -15,7 +15,9 @@ function step(name: string): string {
 }
 
 function folderGuard(name: string): string {
-  const guard = step(name).match(/^          if \[ ! -d "\$FLOWS" \]; then\n[\s\S]*?^          fi$/m);
+  const guard = step(name).match(
+    /^          if \[ ! -d "\$FLOWS" \]; then\n[\s\S]*?^          fi$/m,
+  );
   if (!guard) throw new Error(`Missing folder guard: ${name}`);
   return guard[0];
 }
@@ -38,7 +40,9 @@ function checkGuard(name: string, present: boolean, required: boolean): number |
 
 test("requested publication checks the flows folder before the expensive simulator job", () => {
   expect(step("Check required Maestro flows")).toContain(`if: ${publication}`);
-  expect(step("Check required Maestro flows")).toContain("working-directory: ${{ inputs.app_dir }}");
+  expect(step("Check required Maestro flows")).toContain(
+    "working-directory: ${{ inputs.app_dir }}",
+  );
   expect(workflow.indexOf("Check required Maestro flows")).toBeLessThan(
     workflow.indexOf("  simulator:"),
   );
