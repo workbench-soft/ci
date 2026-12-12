@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Run all affected checks and builds if Git cannot compare the baseline with HEAD.
+
 - Bind Dependabot commit verification to the requested merge head.
 
 - **Junctions on Windows** `actions/setup` loads `pnpm-junctions.cjs` through `NODE_OPTIONS`, so pnpm links package folders with junctions. Elevated runners on Windows build 26300 can't follow the true symlinks pnpm 11 made, which failed neuroigry Release 48767237215 with `UNKNOWN: unknown error, open`.

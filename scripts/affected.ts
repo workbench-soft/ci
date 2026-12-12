@@ -5,7 +5,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { type Config, decide, productOf } from "./affected/decide.ts";
-import { checksBase, releaseBase } from "./affected/base.ts";
+import { checksBase, compareBase, releaseBase } from "./affected/base.ts";
 import { git, sh } from "./affected/commands.ts";
 import { packages } from "./affected/packages.ts";
 
@@ -30,19 +30,20 @@ const ignore = config.ignore ?? ["**/*.md", "docs/**"];
 
 if (git("rev-parse", "--is-shallow-repository") === "true")
   git("fetch", "--quiet", "--unshallow", "--tags", "origin");
-let [base, why]: [string | null, string] = [null, ""];
+let [candidate, reason]: [string | null, string] = [null, ""];
 if (values.base)
-  [base, why] = [git("rev-parse", values.base), `${values.base} is not a commit here`];
+  [candidate, reason] = [
+    git("rev-parse", "--verify", "--end-of-options", `${values.base}^{commit}`),
+    `${values.base} is not a commit here`,
+  ];
 else if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch")
-  why = "a run by hand checks and builds everything";
+  reason = "a run by hand checks and builds everything";
 else if (values.since === "release")
-  [base, why] = releaseBase(values.tag || productOf(config, product).tag || "v*");
-else if (values.since === "checks") [base, why] = checksBase(workflowFile, head);
+  [candidate, reason] = releaseBase(values.tag || productOf(config, product).tag || "v*");
+else if (values.since === "checks") [candidate, reason] = checksBase(workflowFile, head);
 else throw new Error("--since takes checks or release");
 
-const files = base
-  ? (git("diff", "--name-only", base, "HEAD") ?? "").split("\n").filter(Boolean)
-  : [];
+const { base, why, files } = compareBase(candidate, reason);
 const result = decide({
   config,
   product,
