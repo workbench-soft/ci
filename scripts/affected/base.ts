@@ -35,3 +35,11 @@ export function releaseBase(tag: string): [string | null, string] {
   if (last === null) return [null, `no tag matches ${tag}, so the whole product builds`];
   return [git("rev-list", "-n", "1", last), ""];
 }
+
+export function compareBase(base: string | null, why: string) {
+  if (base === null) return { base, why, files: [] };
+  const diff = git("diff", "--name-only", base, "HEAD", "--");
+  if (diff === null)
+    return { base: null, why: `could not compare ${base} with HEAD, so everything runs`, files: [] };
+  return { base, why, files: diff.split("\n").filter(Boolean) };
+}

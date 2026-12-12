@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checksBase, releaseBase } from "./base.ts";
+import { checksBase, compareBase, releaseBase } from "./base.ts";
 import { git, tryRun } from "./commands.ts";
+import { decide } from "./decide.ts";
 
 vi.mock("./commands.ts", () => ({
   git: vi.fn<typeof git>(),
@@ -46,5 +47,28 @@ describe("affected baseline selection", () => {
     vi.mocked(git).mockReturnValueOnce("v1.2.3").mockReturnValueOnce(source);
     expect(releaseBase("v*")).toEqual([source, ""]);
     expect(git).toHaveBeenLastCalledWith("rev-list", "-n", "1", "v1.2.3");
+  });
+});
+
+describe("affected change comparison", () => {
+  it("runs all checks when Git cannot compare the baseline", () => {
+    vi.mocked(git).mockReturnValue(null);
+    const result = decide({
+      ...compareBase(source, ""),
+      config: {},
+      product: "",
+      workflowFile: ".github/workflows/checks.yml",
+      workspace: [],
+      changed: [],
+      closures: {},
+    });
+    expect(git).toHaveBeenCalledWith("diff", "--name-only", source, "HEAD", "--");
+    expect(result).toMatchObject({ run: true, all: true, base: "" });
+    expect(result.reasons).toContain(`could not compare ${source} with HEAD, so everything runs`);
+  });
+
+  it("preserves a successfully compared baseline with no changes", () => {
+    vi.mocked(git).mockReturnValue("");
+    expect(compareBase(source, "")).toEqual({ base: source, why: "", files: [] });
   });
 });
