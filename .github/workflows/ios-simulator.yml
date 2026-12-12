@@ -117,6 +117,17 @@ jobs:
           ref: ${{ inputs.ref }}
           token: ${{ secrets.checkout_token || github.token }}
           persist-credentials: false
+      - name: Check required Maestro flows
+        if: inputs.upload || inputs.iap_review_shots != '' || inputs.app_store_shots != ''
+        shell: bash
+        working-directory: ${{ inputs.app_dir }}
+        env:
+          FLOWS: ${{ inputs.flows }}
+        run: |
+          if [ ! -d "$FLOWS" ]; then
+            echo "::error::No $FLOWS folder for requested publication."
+            exit 1
+          fi
       - uses: workbench-soft/ci/actions/setup@main
         with:
           install_args: node
@@ -328,10 +339,18 @@ jobs:
         continue-on-error: ${{ !inputs.flows_gate && !inputs.upload }}
         env:
           FLOWS: ${{ inputs.flows }}
+          REQUIRE_FLOWS: ${{ inputs.upload || inputs.iap_review_shots != '' || inputs.app_store_shots != '' }}
           # The XCTest driver takes minutes to start in the ios-vm VM, past the 2 minute default.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
         run: |
-          if [ ! -d "$FLOWS" ]; then echo "No $FLOWS folder, so only the launch screenshot is taken."; exit 0; fi
+          if [ ! -d "$FLOWS" ]; then
+            if [ "$REQUIRE_FLOWS" = true ]; then
+              echo "::error::No $FLOWS folder for requested publication."
+              exit 1
+            fi
+            echo "No $FLOWS folder, so only the launch screenshot is taken."
+            exit 0
+          fi
           # The PC pins the same Maestro in the home mise config.
           tools="java@temurin-21 maestro@cli-2.12.1"
           # Word splitting turns the list into two tools.
