@@ -27,7 +27,10 @@ beforeEach(() => {
   ];
   appOf.mockResolvedValue({ id: "app", attributes: { primaryLocale: "en-US" } });
   api.mockResolvedValueOnce([
-    { id: "version", attributes: { appStoreState: "PREPARE_FOR_SUBMISSION", versionString: "1.0" } },
+    {
+      id: "version",
+      attributes: { appStoreState: "PREPARE_FOR_SUBMISSION", versionString: "1.0" },
+    },
   ]);
 });
 
