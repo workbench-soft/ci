@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Store screenshots** refuse to upload when the version lacks the exact app primary locale instead of falling back to another language.
+
 - Run all affected checks and builds if Git cannot compare the baseline with HEAD.
 
 - Bind Dependabot commit verification to the requested merge head.

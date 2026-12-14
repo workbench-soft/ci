@@ -158,3 +158,13 @@ Connect. This expands acceptance coverage without changing the workflow.
 - **Why** the org artifact storage is full, so the SongCatcher flow screenshots passed on the Mac and never left it. A new app needs them on its first version.
 - **Change** `ios-simulator.yml` takes `app_store_shots`, such as `songcatcher-home.png songcatcher-songs.png`. `actions/app-store-shots` scales them with `sips` to 1320x2868 JPEG and `scripts/app-store-shots.ts` uploads them to the `APP_IPHONE_67` set of the primary language. A set with shots keeps them. `scripts/asc-api.ts` now holds the token, the call and the upload that `iap-review-shots.ts` had inline.
 - **Docs** README, CHANGELOG, `docs/features.md`.
+
+## 2026-12-14 Exact primary locale for store screenshots
+
+The upload uses only the App Store version localization matching the app's
+primary locale. Missing or invalid primary locale metadata, an empty list of
+version localizations, or a list containing only other languages or regional
+variants fails before requesting or creating any screenshot set. An existing
+set in the matching locale still keeps its screenshots. Regression tests
+exercise the script with a mocked App Store API, including a primary locale
+that is not first in the list; they do not contact App Store Connect.
