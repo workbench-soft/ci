@@ -1,3 +1,7 @@
+[settings]
+# The embedded aube resolver has failed dependency resolution on fresh CI runners.
+npm.package_manager = "npm"
+
 [tools]
 node = "24"
 pnpm = "11.22.0"
