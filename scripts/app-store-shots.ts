@@ -27,7 +27,9 @@ if (typeof locale !== "string" || !locale.trim())
 const locales = await api("GET", `/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`);
 const primary = locales.find((l) => l.attributes.locale === locale);
 if (!primary)
-  throw new Error(`Version ${String(version.attributes.versionString)} has no primary locale ${locale}`);
+  throw new Error(
+    `Version ${String(version.attributes.versionString)} has no primary locale ${locale}`,
+  );
 
 const sets = await api("GET", `/v1/appStoreVersionLocalizations/${primary.id}/appScreenshotSets`);
 let set = sets.find((s) => s.attributes.screenshotDisplayType === DISPLAY);
