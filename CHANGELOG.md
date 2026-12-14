@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Source module size** reuse immutable Git blob line counts across HEAD and baseline comparisons, avoiding repeated reads when oversized modules exchange or share content.
+
 - **Store screenshots** refuse to upload when the version lacks the exact app primary locale instead of falling back to another language.
 
 - Run all affected checks and builds if Git cannot compare the baseline with HEAD.
