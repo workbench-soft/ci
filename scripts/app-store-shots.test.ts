@@ -2,9 +2,9 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const { api, appOf, uploadAsset } = vi.hoisted(() => ({
-  api: vi.fn(),
-  appOf: vi.fn(),
-  uploadAsset: vi.fn(),
+  api: vi.fn<typeof import("./asc-api.ts").api>(),
+  appOf: vi.fn<typeof import("./asc-api.ts").appOf>(),
+  uploadAsset: vi.fn<typeof import("./asc-api.ts").uploadAsset>(),
 }));
 vi.mock("./asc-api.ts", () => ({
   api,
