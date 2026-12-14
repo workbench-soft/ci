@@ -17,6 +17,8 @@ runs:
     - shell: bash
       run: echo "MISE_SHIMS_DIR=$RUNNER_TEMP/mise-shims" >> "$GITHUB_ENV"
     - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      env:
+        MISE_NPM_PACKAGE_MANAGER: npm
       with:
         # Fresh hosted runners reuse tools; persistent runners already keep their installs locally.
         cache: ${{ runner.environment == 'github-hosted' }}
@@ -31,6 +33,7 @@ runs:
       shell: powershell -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"
       env:
         MISE_INSTALL_ARGS: ${{ inputs.install_args }}
+        MISE_NPM_PACKAGE_MANAGER: npm
       run: |
         $ErrorActionPreference = 'Stop'
         $tools = @($env:MISE_INSTALL_ARGS -split '\s+' | Where-Object { $_ })
