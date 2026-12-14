@@ -15,8 +15,19 @@ describe("source line byte counting", () => {
       [empty, 0],
       [large, 120],
     ]);
-    expect(lineCounts([{ sha: empty, size: 0 }, { sha: large, size: 240 }], cached)).toBe(cached);
-    expect([...cached]).toEqual([[empty, 0], [large, 120]]);
+    expect(
+      lineCounts(
+        [
+          { sha: empty, size: 0 },
+          { sha: large, size: 240 },
+        ],
+        cached,
+      ),
+    ).toBe(cached);
+    expect([...cached]).toEqual([
+      [empty, 0],
+      [large, 120],
+    ]);
   });
 
   it("preserves empty, unterminated, CRLF, CR and LF line counts", () => {
