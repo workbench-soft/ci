@@ -65,12 +65,15 @@ function readBatch(blobs: Blob[], counts: Map<string, number>): void {
   }
 }
 
-export function lineCounts(blobs: Iterable<Blob>): Map<string, number> {
-  const counts = new Map<string, number>();
+export function lineCounts(
+  blobs: Iterable<Blob>,
+  counts = new Map<string, number>(),
+): Map<string, number> {
   const unique = new Map([...blobs].map((blob) => [blob.sha, blob]));
   let batch: Blob[] = [];
   let bytes = 0;
   for (const blob of unique.values()) {
+    if (counts.has(blob.sha)) continue;
     if (batch.length && (bytes + blob.size > 8 * 1024 * 1024 || batch.length >= 1000)) {
       readBatch(batch, counts);
       batch = [];

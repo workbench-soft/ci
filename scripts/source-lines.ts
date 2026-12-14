@@ -22,11 +22,13 @@ function countFor(blob: Blob, counts: Map<string, number>): number {
 
 const counts = lineCounts(changed.map(([, blob]) => blob));
 const oversized = changed.filter(([, blob]) => countFor(blob, counts) > limit);
+// Git blobs are immutable: reuse counts when a baseline blob also occurs in HEAD.
 const beforeCounts = lineCounts(
   oversized.flatMap(([path]) => {
     const old = previous.get(path);
     return old ? [old] : [];
   }),
+  counts,
 );
 const violations = oversized.flatMap(([path, blob]) => {
   const count = countFor(blob, counts);
