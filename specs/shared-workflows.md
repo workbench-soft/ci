@@ -1,5 +1,13 @@
 # Shared CI for the workbench-soft repos
 
+## One-pager
+
+- **Problem** setup installs npm tools with one mise installer, but caller steps may resolve them with another.
+- **Fix** persist the selected npm package manager across the whole job.
+- **How** write `MISE_NPM_PACKAGE_MANAGER=npm` to `GITHUB_ENV` before mise setup.
+- **Risk** a caller that needs another installer must use an explicit, consistent action contract.
+- **Next** merge the setup fix and verify the shared CI and an affected caller.
+
 ## 2026-10-29 First version
 
 The app repos copied the same CI steps by hand, and the copies drifted. This repo holds the shared parts. Each app repo keeps its own repo and calls them.
@@ -173,3 +181,22 @@ composite action applies that output to its own optional root pnpm install.
 Caller workflows MUST set `env.NODE_OPTIONS` from the setup step output on
 later steps that invoke Node or pnpm. The copy store and import method remain
 in `GITHUB_ENV` because those variables are allowed there.
+
+## 2026-12-15 Keep the mise npm installer consistent across the job
+
+The shared setup action selects `npm` while mise installs tools. GitHub step-level
+environment variables do not reach later caller steps. A later `mise run lint`
+can therefore use the default embedded installer and resolve the same npm tool
+from a different installation layout. On the Workspace Windows runner, this
+produced `ERR_MODULE_NOT_FOUND: globby` for the installed Markdownlint CLI.
+
+- **Environment** the first setup step writes both `MISE_SHIMS_DIR` and
+  `MISE_NPM_PACKAGE_MANAGER=npm` to `GITHUB_ENV`. The mise action, setup
+  installation steps and caller steps then use one installer identity.
+- **Test** the unit suite checks that the action exports the installer setting
+  job-wide. The action's own lint, unit tests and E2E tests remain enabled.
+- **Scope** keep the current npm tool pins, package dependencies, pnpm setup,
+  runner permissions and release gates unchanged.
+- **Acceptance** a caller installs and runs an npm-backed tool through the
+  same package manager. Verify the shared CI main run and a caller's main
+  Checks; do not treat this spec entry as a successful runtime check.
