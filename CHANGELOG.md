@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- **Mise npm installer** persist the setup action's selected package manager for every caller step, so npm tools use the same installation layout after setup.
+- **Mise npm installer** persist the setup action's selected package manager
+  for every caller step, so npm tools use the same installation layout.
 
 - Preserve multi-line runner NODE_OPTIONS safely through GitHub's delimiter-based environment file format.
 
