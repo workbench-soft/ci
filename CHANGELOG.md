@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Setup test formatting** use the pinned Oxfmt quoting for the npm installer assertion; runtime behavior is unchanged.
+
 - **Mise npm installer** persist the setup action's selected package manager
   for every caller step, so npm tools use the same installation layout.
 
