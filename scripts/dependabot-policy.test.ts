@@ -51,13 +51,18 @@ test("unknown, unsigned and human commits remain blocked", () => {
 test("only a marked automation fix can accompany verified bot metadata", () => {
   const fix = {
     author: { login: "github-actions[bot]" },
-    commit: { message: "fix [dependabot-fix]" },
+    commit: { verification: { verified: true }, message: "fix [dependabot-fix]" },
   };
   expect(decision([commit("patch"), fix])).toBe("eligible");
   expect(decision([fix])).toBe("stop");
-  expect(decision([commit("patch"), { ...fix, commit: { message: "unrelated change" } }])).toBe(
-    "stop",
-  );
+  for (const verification of [undefined, { verified: false }]) {
+    expect(decision([commit("patch"), { ...fix, commit: { ...fix.commit, verification } }])).toBe(
+      "stop",
+    );
+  }
+  expect(
+    decision([commit("patch"), { ...fix, commit: { ...fix.commit, message: "unrelated change" } }]),
+  ).toBe("stop");
 });
 test("public PR validation does not require a privileged PR trigger", () => {
   expect(readFileSync(".github/workflows/lint.yml", "utf8")).toMatch(/^  pull_request:/m);
