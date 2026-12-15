@@ -17,7 +17,12 @@ export const workspace = [
   { name: "photo-viewer", dir: "packages/photo-viewer" },
 ];
 
-export function run(product: string, files: string[], changed: string[] = [], extra: Partial<Input> = {}) {
+export function run(
+  product: string,
+  files: string[],
+  changed: string[] = [],
+  extra: Partial<Input> = {},
+) {
   const input: Input = {
     config: memories,
     product,
