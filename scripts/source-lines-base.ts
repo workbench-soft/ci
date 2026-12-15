@@ -12,11 +12,10 @@ function lastGreen(head: string): string | undefined {
   const workflow = process.env.GITHUB_WORKFLOW_REF?.split("@")[0]?.split("/").pop();
   if (!repo || !workflow) return undefined;
   try {
-    const runs = execFileSync(
-      "gh",
-      successfulRunArgs(repo, workflow),
-      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-    );
+    const runs = execFileSync("gh", successfulRunArgs(repo, workflow), {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
     return selectGreen(runs, head, (sha) => {
       try {
         git("merge-base", "--is-ancestor", sha, head);
