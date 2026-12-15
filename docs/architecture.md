@@ -65,7 +65,11 @@ never changed. See [the provisioning contract](../specs/ios-trusted-roots.md).
 
 ## Shared formats
 
-Two scripts share two formats, and `mise run test` keeps them in step.
+Two scripts share two formats. `mise run e2e` verifies both actual commands
+against disposable Git history, including malformed inputs and shallow
+history, and also exercises the source-line command and its baseline rules.
+`mise run test` adds the unit suite; main Lint runs both stages and the
+existing actual composite-action checks.
 
 - **Tag** `v<yyyy.mm.dd>.<n>`. `next-version.sh` prints the date and the count only after a successful tag lookup and counts only tags with a numeric daily suffix and no extra components. `release.yml` adds the `v`, and `release-notes.sh` finds the last reachable numeric date tag, excluding preview tags and tags with extra components.
 - **Commit subject** `type(scope)!: text`. `release-notes.sh` sorts `feat`, `fix` and `perf` into sections and drops the type from the note. The script reads the release range once and stops on Git history errors before formatting the notes.
