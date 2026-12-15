@@ -1,4 +1,4 @@
-import { selectGreen } from "../source-lines-base.ts";
+import { selectGreen, successfulRunArgs } from "../workflow-baseline.ts";
 import { git, tryRun } from "./commands.ts";
 
 function ancestor(sha: string): boolean {
@@ -11,13 +11,8 @@ function ancestor(sha: string): boolean {
 export function checksBase(workflowFile: string, head: string): [string | null, string] {
   const repo = process.env.GITHUB_REPOSITORY;
   if (!repo || !workflowFile) return [null, "no GitHub run to compare with, so every check runs"];
-  const file = workflowFile.split("/").pop();
-  const shas = tryRun("gh", [
-    "api",
-    `repos/${repo}/actions/workflows/${file}/runs?branch=main&status=success&per_page=30`,
-    "--jq",
-    ".workflow_runs[] | [.head_sha, .event, .display_title] | @tsv",
-  ]);
+  const file = workflowFile.split("/").pop()!;
+  const shas = tryRun("gh", successfulRunArgs(repo, file));
   if (shas === null) return [null, `the runs of ${file} could not be read, so every check runs`];
   const sha = selectGreen(
     shas,
