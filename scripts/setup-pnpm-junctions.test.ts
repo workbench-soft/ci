@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
@@ -12,7 +12,6 @@ const preload = fileURLToPath(
 ).replaceAll("\\", "/");
 const action = readFileSync(new URL("../actions/setup/action.yml", import.meta.url), "utf8");
 const prepare = readFileSync(new URL("../actions/setup/prepare-pnpm.sh", import.meta.url), "utf8");
-const preparePath = fileURLToPath(new URL("../actions/setup/prepare-pnpm.sh", import.meta.url));
 
 it("loads the junction preload for every Node process of a Windows job", () => {
   expect(prepare).toContain("$GITHUB_ACTION_PATH/pnpm-junctions.cjs");
