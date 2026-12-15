@@ -1,8 +1,8 @@
 // node scripts/ios-version.ts <bundle id> <version>: prints the marketing version the next upload takes.
 // Apple refuses a build for a version it already approved, so a nightly build of a live app moves up.
-import { createPrivateKey, sign } from "node:crypto";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { ascJwt } from "./asc-jwt.ts";
 
 export type Version = { version: string; state: string };
 // A version in these states takes a new build, so its string stays.
@@ -46,10 +46,7 @@ export function pick(pinned: string, versions: Version[]): string {
 
 async function versionsOf(bundleId: string): Promise<Version[] | null> {
   const { ASC_API_KEY_P8: pem, ASC_API_KEY_ID: kid, ASC_API_ISSUER_ID: iss } = process.env;
-  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
-  const now = Math.floor(Date.now() / 1000);
-  const head = `${b64({ alg: "ES256", kid, typ: "JWT" })}.${b64({ iss, iat: now, exp: now + 1200, aud: "appstoreconnect-v1" })}`;
-  const jwt = `${head}.${sign("sha256", Buffer.from(head), { key: createPrivateKey(pem ?? ""), dsaEncoding: "ieee-p1363" }).toString("base64url")}`;
+  const jwt = ascJwt(pem ?? "", kid, iss);
   const get = async (path: string) => {
     const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
       headers: { Authorization: `Bearer ${jwt}` },

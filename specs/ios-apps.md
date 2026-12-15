@@ -170,3 +170,11 @@ variants fails before requesting or creating any screenshot set. An existing
 set in the matching locale still keeps its screenshots. Regression tests
 exercise the script with a mocked App Store API, including a primary locale
 that is not first in the list; they do not contact App Store Connect.
+
+## 2026-12-15 Shared App Store Connect token signing
+
+`scripts/asc-jwt.ts` constructs the same ES256 bearer token for version lookup,
+provisioning profiles and screenshot uploads. Callers retain their own credential
+validation, token creation timing and request handling. A regression test verifies
+the JWT claims, 20-minute expiry and raw P-256 signature using an ephemeral key;
+it does not contact App Store Connect.

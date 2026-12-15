@@ -40,6 +40,13 @@ flowchart LR
 allow-file validation, reporting and CLI entry point. The action and local
 mise tasks continue to use the same entry point from the complete repo.
 
+## App Store Connect token boundary
+
+`asc-jwt.ts` owns ES256 token construction for `asc-api.ts`, `ios-version.ts`
+and `ios-profile.ts`. Credential validation, token creation timing and HTTP
+requests stay with their callers. The helper has no environment or network
+side effects on import and needs no additional dependencies.
+
 ## Approved iOS trust
 
 `actions/ios-trusted-root` runs in the Actions Node 24 runtime without package

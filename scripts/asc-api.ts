@@ -1,5 +1,6 @@
 // The App Store Connect API for the CI scripts: a signed call and a file upload, keyed by the ASC_API_KEY_* variables.
-import { createHash, createPrivateKey, sign } from "node:crypto";
+import { createHash } from "node:crypto";
+import { ascJwt } from "./asc-jwt.ts";
 
 export type Item = { id: string; attributes: Record<string, unknown> };
 type Op = { method: string; url: string; offset: number; length: number };
@@ -8,10 +9,7 @@ type Upload = Op & { requestHeaders: { name: string; value: string }[] };
 const { ASC_API_KEY_P8: pem, ASC_API_KEY_ID: kid, ASC_API_ISSUER_ID: iss } = process.env;
 if (!pem || !kid || !iss)
   throw new Error("Set the ASC_API_KEY_P8, ASC_API_KEY_ID and ASC_API_ISSUER_ID variables");
-const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
-const now = Math.floor(Date.now() / 1000);
-const head = `${b64({ alg: "ES256", kid, typ: "JWT" })}.${b64({ iss, iat: now, exp: now + 1200, aud: "appstoreconnect-v1" })}`;
-const jwt = `${head}.${sign("sha256", Buffer.from(head), { key: createPrivateKey(pem), dsaEncoding: "ieee-p1363" }).toString("base64url")}`;
+const jwt = ascJwt(pem, kid, iss);
 
 export async function api(method: string, path: string, body?: unknown): Promise<Item[]> {
   const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
