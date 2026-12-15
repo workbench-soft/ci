@@ -178,3 +178,17 @@ provisioning profiles and screenshot uploads. Callers retain their own credentia
 validation, token creation timing and request handling. A regression test verifies
 the JWT claims, 20-minute expiry and raw P-256 signature using an ephemeral key;
 it does not contact App Store Connect.
+
+## 2026-12-16 Shared App Store Connect request boundary
+
+- [ ] CI-ASC-02: Extract the authenticated HTTP request and error handling
+  shared by version lookup and asset management. Depends on: shared JWT signing.
+  Paths: `scripts/asc-request.ts`, `scripts/ios-version.ts`,
+  `scripts/asc-api.ts`, and focused tests.
+  Acceptance: unchanged URL, method, headers, body, error text, response
+  parsing, credential timing and upload behavior. Tests: mocked fetch only.
+  State: planned. Evidence: main `5e90bfc5991cc6e6207321650f2111ea109c298b`;
+  both callers build the same Apple URL and bearer header and throw the same
+  HTTP error. Keep parsing and JWT lifetimes in their existing callers.
+  Next: implement the shared request helper and verify main Checks and release.
+  This internal refactor adds no public feature or store operation.
