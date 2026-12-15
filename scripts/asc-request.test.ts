@@ -16,7 +16,9 @@ describe("ascRequest", () => {
   });
 
   it("preserves JSON API methods, headers and bodies", async () => {
-    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response(null, { status: 204 }));
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetch);
     await ascRequest("token", "/v1/apps", { method: "GET" });
     await ascRequest("token", "/v1/apps", { method: "POST", body: { data: {} } });
