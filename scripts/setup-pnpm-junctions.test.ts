@@ -11,11 +11,22 @@ const preload = fileURLToPath(
   new URL("../actions/setup/pnpm-junctions.cjs", import.meta.url),
 ).replaceAll("\\", "/");
 const action = readFileSync(new URL("../actions/setup/action.yml", import.meta.url), "utf8");
+const prepare = readFileSync(new URL("../actions/setup/prepare-pnpm.sh", import.meta.url), "utf8");
 
 it("loads the junction preload for every Node process of a Windows job", () => {
-  expect(action).toContain("$GITHUB_ACTION_PATH/pnpm-junctions.cjs");
-  expect(action).toContain('export NODE_OPTIONS="--require \\"$preload\\" ${NODE_OPTIONS:-}"');
-  expect(action).toContain('echo "NODE_OPTIONS=$NODE_OPTIONS" >> "$GITHUB_ENV"');
+  expect(prepare).toContain("$GITHUB_ACTION_PATH/pnpm-junctions.cjs");
+  expect(prepare).toContain('NODE_OPTIONS="--require \\"$preload\\" ${NODE_OPTIONS:-}"');
+  expect(prepare).toContain('echo "NODE_OPTIONS=$NODE_OPTIONS" >> "$GITHUB_ENV"');
+});
+
+it("prepares pnpm for nested installs even when the root install is disabled", () => {
+  const setup = action.indexOf("name: Prepare Windows pnpm environment for nested installs");
+  const rootInstall = action.indexOf("- if: inputs.pnpm-install == 'true'");
+  expect(setup).toBeGreaterThan(-1);
+  expect(setup).toBeLessThan(rootInstall);
+  expect(action.slice(setup, rootInstall)).toContain('bash "$GITHUB_ACTION_PATH/prepare-pnpm.sh"');
+  expect(prepare).toContain('echo "pnpm_config_store_dir=$store" >> "$GITHUB_ENV"');
+  expect(prepare).toContain('echo "pnpm_config_package_import_method=copy" >> "$GITHUB_ENV"');
 });
 
 // pnpm imports symlinkSync and promises from "fs" as ESM, so the probe does the same.

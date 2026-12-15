@@ -141,3 +141,13 @@ and path matching. The CLI and decision engine share the same ignore defaults;
 `decide.ts` retains its existing exports and decision order. The affected action
 inputs, outputs, matching of dot-prefixed paths and conservative full-run
 fallbacks remain unchanged. Existing decision tests exercise these contracts.
+
+## 2026-12-15 Prepare Windows pnpm for nested installs
+
+A workflow may set `pnpm-install: false` because it has no root package manifest
+but still run package-specific mise tasks later. Previously the Windows copy
+store and junction preload were configured only inside the optional root
+install step, so those nested installs bypassed the filesystem workaround.
+`actions/setup` now prepares the runner-local copy store, copy import method
+and junction preload independently of that input. The optional root install
+uses the same settings and retains its fresh hoisted retry.

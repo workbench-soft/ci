@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Nested Windows pnpm installs** prepare the runner-local copy store and junction preload even when the root dependency install is disabled, so later package-specific mise tasks inherit the filesystem workaround.
+
 - **Workflow baselines** share the successful-run query and checked-revision selection between affected checks and the source-line guard without changing either fallback policy.
 
 - **Affected checks** separate product configuration and path matching from the decision engine, share ignore defaults with the CLI, and preserve existing decisions.

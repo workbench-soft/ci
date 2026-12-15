@@ -18,8 +18,8 @@ description = "Check the workflows, the scripts, the TypeScript and the format o
 run = [
   "markdownlint-cli2",
   "actionlint",
-  "sh -c 'shellcheck .github/scripts/*.sh'",
-  "shfmt -i 2 -ci -d .github/scripts",
+  "sh -c 'shellcheck actions/setup/prepare-pnpm.sh .github/scripts/*.sh'",
+  "shfmt -i 2 -ci -d actions/setup/prepare-pnpm.sh .github/scripts",
   "oxfmt --check",
   "pnpm lint",
   "pnpm typecheck",
