@@ -9,7 +9,7 @@ flowchart LR
     pr["pull_request_target, workflow_run"] -->|calls| auto["dependabot-auto-merge.yml"]
     ios["ios.yml, by hand"] -->|calls| sim["ios-simulator.yml"]
   end
-  setup --> tools["Pinned tools from mise.toml"]
+  setup --> tools["Pinned tools and shared npm installer from mise.toml"]
   auto --> gh["gh workflow run on the branch, gh pr merge"]
   auto -->|red checks, PC runner| claude["Claude Code fix and notes"]
   sim -->|first| check["actions/ios-check<br/>ios-check.ts"]

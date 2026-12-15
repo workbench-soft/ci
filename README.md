@@ -26,8 +26,8 @@ The setup step in a job, after `actions/checkout`:
     install_args: node pnpm # optional, defaults to every tool in mise.toml
 ```
 
-The action keeps mise shims under `runner.temp` for the whole job, the
-caller's steps too. On Windows it installs the tools one job at a time,
+The action keeps mise shims and the selected npm installer under
+`runner.temp` for the whole job, including the caller's steps. On Windows it installs the tools one job at a time,
 since the PC runners share one mise folder. The generated PowerShell installer
 script runs with process-scoped RemoteSigned policy; the user's and machine's
 policies remain unchanged, and Group Policy restrictions still apply.
