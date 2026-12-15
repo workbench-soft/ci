@@ -151,3 +151,15 @@ install step, so those nested installs bypassed the filesystem workaround.
 `actions/setup` now prepares the runner-local copy store, copy import method
 and junction preload independently of that input. The optional root install
 uses the same settings and retains its fresh hoisted retry.
+
+## 2026-12-15 Real release and source-command E2E
+
+- Expose the existing actual release-script and source-line CLI scenarios
+  through `mise run e2e`. Use disposable Git repositories and local history.
+- Check date tags, release notes, malformed and shallow history, source-line
+  acceptance and rejection, and verified-baseline selection. No external
+  release or repository mutation is performed.
+- Keep `mise run test` as the complete unit and E2E suite. Main Lint runs
+  both stages, preserving the actual composite-action steps and publication
+  guard. Hosted action execution and downstream callers remain distinct
+  acceptance evidence from the CLI scenarios.
