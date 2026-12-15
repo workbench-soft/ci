@@ -164,7 +164,6 @@ uses the same settings and retains its fresh hoisted retry.
   guard. Hosted action execution and downstream callers remain distinct
   acceptance evidence from the CLI scenarios.
 
-
 ## 2026-12-15 Export Windows NODE_OPTIONS through the action output
 
 GitHub Actions rejects `NODE_OPTIONS` when a composite action writes it to

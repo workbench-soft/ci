@@ -88,7 +88,7 @@ runs:
       run: bash "$GITHUB_ACTION_PATH/prepare-pnpm.sh"
     - if: inputs.pnpm-install == 'true'
       env:
-        NODE_OPTIONS: ${{ steps.prepare-windows-pnpm.outputs.node_options }}
+        NODE_OPTIONS: ${{ runner.os == 'Windows' && steps.prepare-windows-pnpm.outputs.node_options || env.NODE_OPTIONS }}
       shell: bash
       run: |
         if [ "$RUNNER_OS" != Windows ]; then

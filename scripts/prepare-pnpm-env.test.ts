@@ -7,7 +7,9 @@ import { expect, it } from "vitest";
 
 const preparePath = fileURLToPath(new URL("../actions/setup/prepare-pnpm.sh", import.meta.url));
 
-it.skipIf(process.platform === "win32")("exports multi-line NODE_OPTIONS without writing the reserved variable to GITHUB_ENV", () => {
+it.skipIf(process.platform === "win32")(
+  "exports multi-line NODE_OPTIONS without writing the reserved variable to GITHUB_ENV",
+  () => {
   const temp = mkdtempSync(join(tmpdir(), "ci-pnpm-env-"));
   try {
     const bin = join(temp, "bin");
@@ -47,4 +49,5 @@ it.skipIf(process.platform === "win32")("exports multi-line NODE_OPTIONS without
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
-});
+  },
+);

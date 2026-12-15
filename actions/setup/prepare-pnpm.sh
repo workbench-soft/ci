@@ -12,10 +12,7 @@ done
 {
   echo "pnpm_config_store_dir=$store"
   echo "pnpm_config_package_import_method=copy"
-} >>"$GITHUB_ENV"
-{
-  echo "node_options<<$delimiter"
+  echo "NODE_OPTIONS<<$delimiter"
   printf '%s\n' "$NODE_OPTIONS"
   echo "$delimiter"
-} >>"$GITHUB_OUTPUT"
-
+} >>"$GITHUB_ENV"
