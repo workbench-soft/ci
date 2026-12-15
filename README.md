@@ -4,17 +4,17 @@ Shared GitHub Actions steps for the workbench-soft repos. A fix here reaches eac
 
 ## What is here
 
-| Path                                          | What it does                                                                                                 |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Path                                          | What it does                                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `actions/setup`                               | Installs pinned tools and prepares safe Windows pnpm for nested installs; root dependency install is optional |
-| `.github/workflows/dependabot-auto-merge.yml` | Verifies signed bot commits, requests immediate merge and dispatches main Checks; major updates can be gated |
-| `.github/workflows/merge-dependabot.yml`      | Calls that workflow for this repo's own Dependabot PRs, after a read-only readiness event                    |
-| `scripts/ios-check.ts`                        | Lists each Android only piece of an app with no iOS plan, and fails on one missing from `ios-check.json`     |
-| `actions/affected`                            | Says whether a product changed since its last green run or release, so CI skips the jobs of an unchanged one |
-| `actions/ios-check`                           | Runs `ios-check.ts` in a job of the app repo                                                                 |
-| `actions/ios-trusted-root`                    | Validates independently approved CA roots for a temporary curl bundle and the selected simulator             |
-| `actions/play-upload`                         | Sends an Android bundle to a Google Play track with What's New in 9 languages                                |
-| `.github/workflows/ios-simulator.yml`         | Builds an Expo or Capacitor app for the iPhone simulator, runs its Maestro flows, uploads the screenshots    |
+| `.github/workflows/dependabot-auto-merge.yml` | Verifies signed bot commits, requests immediate merge and dispatches main Checks; major updates can be gated  |
+| `.github/workflows/merge-dependabot.yml`      | Calls that workflow for this repo's own Dependabot PRs, after a read-only readiness event                     |
+| `scripts/ios-check.ts`                        | Lists each Android only piece of an app with no iOS plan, and fails on one missing from `ios-check.json`      |
+| `actions/affected`                            | Says whether a product changed since its last green run or release, so CI skips the jobs of an unchanged one  |
+| `actions/ios-check`                           | Runs `ios-check.ts` in a job of the app repo                                                                  |
+| `actions/ios-trusted-root`                    | Validates independently approved CA roots for a temporary curl bundle and the selected simulator              |
+| `actions/play-upload`                         | Sends an Android bundle to a Google Play track with What's New in 9 languages                                 |
+| `.github/workflows/ios-simulator.yml`         | Builds an Expo or Capacitor app for the iPhone simulator, runs its Maestro flows, uploads the screenshots     |
 
 ## Use it in a repo
 
