@@ -44,6 +44,8 @@ jobs:
           since: checks
           strict: ${{ vars.SOURCE_LINES_STRICT }}
       - uses: ./actions/source-lines
+        with:
+          setup-tools: "false"
         env:
           SOURCE_LINES_STRICT: ${{ vars.SOURCE_LINES_STRICT }}
       - id: lint
