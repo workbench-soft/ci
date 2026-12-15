@@ -9,6 +9,11 @@ inputs:
     description: Set to "false" to skip the root pnpm install; Windows setup still prepares later nested installs.
     default: "true"
 
+outputs:
+  node_options:
+    description: Windows NODE_OPTIONS with the pnpm junction preload for caller steps.
+    value: ${{ steps.prepare-windows-pnpm.outputs.node_options }}
+
 runs:
   using: composite
   steps:
@@ -77,10 +82,13 @@ runs:
         # shellcheck disable=SC2086
         mise install $MISE_INSTALL_ARGS
     - name: Prepare Windows pnpm environment for nested installs
+      id: prepare-windows-pnpm
       if: runner.os == 'Windows'
       shell: bash
       run: bash "$GITHUB_ACTION_PATH/prepare-pnpm.sh"
     - if: inputs.pnpm-install == 'true'
+      env:
+        NODE_OPTIONS: ${{ runner.os == 'Windows' && steps.prepare-windows-pnpm.outputs.node_options || env.NODE_OPTIONS }}
       shell: bash
       run: |
         if [ "$RUNNER_OS" != Windows ]; then
