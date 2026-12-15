@@ -17,7 +17,8 @@ fi
 if ! jq -e 'length > 0 and length < 100 and all(.[];
   (.author.login == "dependabot[bot]" and .commit.verification.verified == true and
     (.commit.message | test("(?m)^  update-type: version-update:semver-(major|minor|patch)$"))) or
-  (.author.login == "github-actions[bot]" and (.commit.message | contains("[dependabot-fix]"))))'   <<< "$commits" >/dev/null; then
+  (.author.login == "github-actions[bot]" and .commit.verification.verified == true and
+    (.commit.message | contains("[dependabot-fix]"))))'   <<< "$commits" >/dev/null; then
   say "Unverified or unclassified commits require review." stop
   exit 0
 fi
