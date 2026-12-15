@@ -5,8 +5,14 @@ set -eu
 store="$(cygpath -w "$(dirname "$(dirname "$RUNNER_WORKSPACE")")")\\_pnpm-store"
 preload="$(cygpath -m "$GITHUB_ACTION_PATH/pnpm-junctions.cjs")"
 NODE_OPTIONS="--require \"$preload\" ${NODE_OPTIONS:-}"
+delimiter="WBS_NODE_OPTIONS_$(date +%s)_$$"
+while [[ "$NODE_OPTIONS" == *"$delimiter"* ]]; do
+  delimiter="${delimiter}_"
+done
 {
   echo "pnpm_config_store_dir=$store"
   echo "pnpm_config_package_import_method=copy"
-  echo "NODE_OPTIONS=$NODE_OPTIONS"
+  echo "NODE_OPTIONS<<$delimiter"
+  printf '%s\n' "$NODE_OPTIONS"
+  echo "$delimiter"
 } >>"$GITHUB_ENV"

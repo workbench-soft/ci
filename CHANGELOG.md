@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve multi-line runner NODE_OPTIONS safely through GitHub's delimiter-based environment file format.
+
 - **E2E verification** run actual release and source-line command scenarios through `mise run e2e` in main Lint, retaining unit and composite-action checks.
 
 - Require verified signatures on marked Dependabot automation fixes before automatic merge.
