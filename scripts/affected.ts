@@ -4,7 +4,7 @@
 // The plan sits in specs/affected-ci.md of the workspace repo.
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { type Config, decide, productOf } from "./affected/decide.ts";
+import { type Config, DEFAULT_IGNORE, decide, productOf } from "./affected/decide.ts";
 import { checksBase, compareBase, releaseBase } from "./affected/base.ts";
 import { git, sh } from "./affected/commands.ts";
 import { packages } from "./affected/packages.ts";
@@ -26,7 +26,7 @@ const head = sh("git", ["rev-parse", "HEAD"]);
 const workflowFile = (process.env.GITHUB_WORKFLOW_REF ?? "")
   .replace(/^[^/]+\/[^/]+\//, "")
   .replace(/@.*$/, "");
-const ignore = config.ignore ?? ["**/*.md", "docs/**"];
+const ignore = config.ignore ?? DEFAULT_IGNORE;
 
 if (git("rev-parse", "--is-shallow-repository") === "true")
   git("fetch", "--quiet", "--unshallow", "--tags", "origin");

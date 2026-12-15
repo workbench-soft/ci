@@ -133,3 +133,11 @@ proof of which revision passed.
 ## 2026-12-12 Bind Dependabot commit verification to the merge head
 
 The merge reads the PR head and its commits separately. It stops before a merge or dispatch when the last commit in the list differs from the head SHA. The existing signed metadata policy and GitHub merge SHA guard stay in place.
+
+## Affected configuration boundary
+
+`affected/config.ts` owns the product configuration, default ignore/global paths,
+and path matching. The CLI and decision engine share the same ignore defaults;
+`decide.ts` retains its existing exports and decision order. The affected action
+inputs, outputs, matching of dot-prefixed paths and conservative full-run
+fallbacks remain unchanged. Existing decision tests exercise these contracts.

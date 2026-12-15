@@ -1,42 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Input, decide } from "./decide.ts";
-
-const memories: Input["config"] = {
-  products: {
-    mobile: { packages: ["memories-mobile"], paths: [".github/workflows/release.yml"] },
-    desktop: {
-      packages: ["memories-desktop"],
-      paths: ["crates/**", ".github/workflows/desktop-*"],
-    },
-    shuttrix: { packages: ["shuttrix"], paths: ["crates/photo-develop*/**"] },
-  },
-};
-const workspace = [
-  { name: "memories-mobile", dir: "apps/mobile" },
-  { name: "memories-desktop", dir: "apps/desktop" },
-  { name: "shuttrix", dir: "apps/shuttrix" },
-  { name: "photo-viewer", dir: "packages/photo-viewer" },
-];
-
-function run(product: string, files: string[], changed: string[] = [], extra: Partial<Input> = {}) {
-  const input: Input = {
-    config: memories,
-    product,
-    base: "abc",
-    why: "",
-    files,
-    workflowFile: ".github/workflows/checks.yml",
-    workspace,
-    changed,
-    closures: {
-      mobile: ["memories-mobile", "photo-viewer"],
-      desktop: ["memories-desktop"],
-      shuttrix: ["shuttrix", "photo-viewer"],
-    },
-    ...extra,
-  };
-  return decide(input);
-}
+import { memories, run, workspace } from "./decide.fixture.ts";
 
 describe("decide", () => {
   it("skips a docs only push", () => {
@@ -120,6 +83,11 @@ describe("decide", () => {
       run("mobile", ["apps/mobile/store/en.md"], ["memories-mobile"], { config }),
     ).toMatchObject({ run: true });
     expect(run("mobile", ["tsconfig.base.json"], [], { config }).all).toBe(true);
+  });
+
+  it("matches hidden workflow paths and ignores hidden Markdown paths", () => {
+    expect(run("desktop", [".github/workflows/desktop-checks.yml"]).run).toBe(true);
+    expect(run("desktop", [".agents/skills/a/SKILL.md"]).run).toBe(false);
   });
 
   it("names a product missing from the config", () => {
