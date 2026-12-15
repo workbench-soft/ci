@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Affected checks** separate product configuration and path matching from the decision engine, share ignore defaults with the CLI, and preserve existing decisions.
+
 - **Source module size** isolate the ratchet audit policy from Git and CLI output, preserving its report and failure semantics.
 
 - **App Store Connect** share ES256 token signing across version, profile and screenshot scripts without changing credential checks or request behavior.
