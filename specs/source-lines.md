@@ -24,6 +24,8 @@ without blocking unrelated releases.
   The acceptance test compares a real depth-one clone with full history: without
   a verified baseline, the clone fails and full history uses the first parent.
 - The full audit lists all outstanding oversized files with `--all`.
+- The ratchet policy is independently testable with an injected immutable blob
+  count reader; Git access and CLI output remain outside that policy.
 - Both composite actions accept `strict: "true"` or an inherited
   `SOURCE_LINES_STRICT=true`. Callers forward Actions variables in their
   workflow. Composite metadata must not directly reference the `vars` context.
