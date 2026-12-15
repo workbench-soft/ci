@@ -20,7 +20,7 @@ runs:
     # A running tool can hold a shim of the machine-wide folder open on the PC runner, and a reshim then fails.
     # $GITHUB_ENV carries the job's own shim folder to every later step, the caller's steps too.
     - shell: bash
-      run: echo "MISE_SHIMS_DIR=$RUNNER_TEMP/mise-shims" >> "$GITHUB_ENV"
+      run: printf '%s\n' "MISE_SHIMS_DIR=$RUNNER_TEMP/mise-shims" "MISE_NPM_PACKAGE_MANAGER=npm" >> "$GITHUB_ENV"
     - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       env:
         MISE_NPM_PACKAGE_MANAGER: npm

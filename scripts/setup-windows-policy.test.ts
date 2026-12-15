@@ -52,3 +52,10 @@ it.skipIf(process.platform !== "win32")("runs under a restricted parent policy",
     rmSync(temp, { recursive: true, force: true });
   }
 });
+
+it("keeps the npm installer selection for caller steps", () => {
+  const firstStep = action.split("- uses: jdx/mise-action@")[0] ?? "";
+  expect(firstStep).toContain(
+    "run: printf '%s\\n' \"MISE_SHIMS_DIR=$RUNNER_TEMP/mise-shims\" \"MISE_NPM_PACKAGE_MANAGER=npm\" >> \"$GITHUB_ENV\"",
+  );
+});

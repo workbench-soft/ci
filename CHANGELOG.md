@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Mise npm installer** persist the setup action's selected package manager
+  for every caller step, so npm tools use the same installation layout.
+
 - Preserve multi-line runner NODE_OPTIONS safely through GitHub's delimiter-based environment file format.
 
 - **E2E verification** run actual release and source-line command scenarios through `mise run e2e` in main Lint, retaining unit and composite-action checks.
