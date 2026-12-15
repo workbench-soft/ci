@@ -1,6 +1,7 @@
 // The App Store Connect API for the CI scripts: a signed call and a file upload, keyed by the ASC_API_KEY_* variables.
 import { createHash } from "node:crypto";
 import { ascJwt } from "./asc-jwt.ts";
+import { ascRequest } from "./asc-request.ts";
 
 export type Item = { id: string; attributes: Record<string, unknown> };
 type Op = { method: string; url: string; offset: number; length: number };
@@ -12,13 +13,8 @@ if (!pem || !kid || !iss)
 const jwt = ascJwt(pem, kid, iss);
 
 export async function api(method: string, path: string, body?: unknown): Promise<Item[]> {
-  const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
-    method,
-    headers: { Authorization: `Bearer ${jwt}`, "Content-Type": "application/json" },
-    body: body === undefined ? null : JSON.stringify(body),
-  });
+  const res = await ascRequest(jwt, path, { method, body });
   const text = await res.text();
-  if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${text}`);
   const data = text ? (JSON.parse(text) as { data: Item | Item[] | null }).data : null;
   return data === null ? [] : Array.isArray(data) ? data : [data];
 }
