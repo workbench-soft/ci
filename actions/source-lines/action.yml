@@ -10,10 +10,14 @@ inputs:
   token:
     description: Reads the caller's Checks runs. The job needs actions read.
     default: ${{ github.token }}
+  setup-tools:
+    description: Set to "false" only after configuring mise and installing the pinned Node version in this job.
+    default: "true"
 runs:
   using: composite
   steps:
-    - uses: workbench-soft/ci/actions/setup@462b60b9d1cbed1704277fdb8f89bb8500fa4344
+    - if: inputs.setup-tools != 'false'
+      uses: workbench-soft/ci/actions/setup@462b60b9d1cbed1704277fdb8f89bb8500fa4344
       with:
         install_args: node
         pnpm-install: "false"
