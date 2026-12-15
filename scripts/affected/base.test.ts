@@ -29,6 +29,12 @@ describe("affected baseline selection", () => {
     );
     vi.mocked(git).mockReturnValue("");
     expect(checksBase(".github/workflows/checks.yml", head)).toEqual([source, ""]);
+    expect(tryRun).toHaveBeenCalledWith("gh", [
+      "api",
+      "repos/fixture/repo/actions/workflows/checks.yml/runs?branch=main&status=success&per_page=30",
+      "--jq",
+      ".workflow_runs[] | [.head_sha, .event, .display_title] | @tsv",
+    ]);
     expect(git).toHaveBeenCalledWith("merge-base", "--is-ancestor", source, "HEAD");
     expect(git).not.toHaveBeenCalledWith("merge-base", "--is-ancestor", wrapper, "HEAD");
   });

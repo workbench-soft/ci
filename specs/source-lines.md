@@ -20,7 +20,8 @@ without blocking unrelated releases.
 - Baselines use the checked commit of a successful main workflow, never the
   current head or a PR run. Only workflow-run callbacks use a recorded source
   SHA in the run name. The source guard resolves its baseline independently of
-  affected product selection. Shallow history cannot silently pass.
+  affected product selection. Both use the same pure workflow query and checked-revision
+  selector, with separate Git access and fallback policies. Shallow history cannot silently pass.
   The acceptance test compares a real depth-one clone with full history: without
   a verified baseline, the clone fails and full history uses the first parent.
 - The full audit lists all outstanding oversized files with `--all`.

@@ -33,6 +33,12 @@ flowchart LR
 | Affected   | `affected.ts`, Node, pnpm     | Says which products a push changed, from git and the pnpm graph |
 | Test       | `test-release.sh`, sh and git | Checks the two release scripts in a throwaway repo              |
 
+## Workflow baseline boundary
+
+`workflow-baseline.ts` owns the shared successful-run query and pure checked-revision
+selection. The source-line guard and affected checks retain their own Git access,
+head inclusion rules and fallback policies; neither needs the other's runtime module.
+
 ## iOS check module boundary
 
 `ios-check-native.ts` owns the native module, package and Gradle scan.
