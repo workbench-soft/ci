@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Source module size** isolate the ratchet audit policy from Git and CLI output, preserving its report and failure semantics.
+
 - **App Store Connect** share ES256 token signing across version, profile and screenshot scripts without changing credential checks or request behavior.
 
 - **iOS check** separate native compatibility detection from the CLI and reporting, preserving rule exports and finding order.
