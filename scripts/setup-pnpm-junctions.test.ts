@@ -21,7 +21,11 @@ it("loads the junction preload for every Node process of a Windows job", () => {
   expect(prepare).not.toContain("NODE_OPTIONS<<");
   expect(action).toContain("value: ${{ steps.prepare-windows-pnpm.outputs.node_options }}");
   expect(action).toContain("id: prepare-windows-pnpm");
-  expect(action).toContain("NODE_OPTIONS: ${{ runner.os == 'Windows' && steps.prepare-windows-pnpm.outputs.node_options || env.NODE_OPTIONS }}");
+  const nodeOptions = [
+    "NODE_OPTIONS: ${{ runner.os == 'Windows' && ",
+    "steps.prepare-windows-pnpm.outputs.node_options || env.NODE_OPTIONS }}",
+  ].join("");
+  expect(action).toContain(nodeOptions);
 });
 
 it("prepares pnpm for nested installs even when the root install is disabled", () => {
