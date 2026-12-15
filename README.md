@@ -32,8 +32,10 @@ since the PC runners share one mise folder. The generated PowerShell installer
 script runs with process-scoped RemoteSigned policy; the user's and machine's
 policies remain unchanged, and Group Policy restrictions still apply.
 On Windows the action also prepares a runner-local copy store and directory
-junction preload for every later pnpm install, including nested tasks when
-`pnpm-install: false` skips a root install.
+junction preload for every pnpm install. It returns the preload as the
+`node_options` step output. Caller steps that run Node or pnpm must set
+`env.NODE_OPTIONS: ${{ steps.setup.outputs.node_options }}`; the action applies
+the same value to its own optional root install.
 
 GitHub-hosted runners restore the mise tool cache and save it after installing
 the configured tools inside the mise action. The cache key includes

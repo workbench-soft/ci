@@ -7,12 +7,13 @@ import { expect, it } from "vitest";
 
 const preparePath = fileURLToPath(new URL("../actions/setup/prepare-pnpm.sh", import.meta.url));
 
-it.skipIf(process.platform === "win32")("preserves multi-line NODE_OPTIONS in GITHUB_ENV", () => {
+it.skipIf(process.platform === "win32")("exports multi-line NODE_OPTIONS without writing the reserved variable to GITHUB_ENV", () => {
   const temp = mkdtempSync(join(tmpdir(), "ci-pnpm-env-"));
   try {
     const bin = join(temp, "bin");
     const actionPath = join(temp, "action");
     const envFile = join(temp, "github-env");
+    const outputFile = join(temp, "github-output");
     mkdirSync(bin);
     mkdirSync(actionPath);
     writeFileSync(
@@ -29,14 +30,17 @@ it.skipIf(process.platform === "win32")("preserves multi-line NODE_OPTIONS in GI
         RUNNER_WORKSPACE: "/ci/4/workspace/repo",
         GITHUB_ACTION_PATH: actionPath,
         GITHUB_ENV: envFile,
+        GITHUB_OUTPUT: outputFile,
         NODE_OPTIONS: "--trace-warnings\n--no-warnings",
       },
     });
     expect(result.status).toBe(0);
-    const output = readFileSync(envFile, "utf8");
-    expect(output).toContain("pnpm_config_store_dir=C:\\ci\\4\\_pnpm-store");
-    expect(output).toContain("pnpm_config_package_import_method=copy");
-    const block = output.match(/NODE_OPTIONS<<([^\r\n]+)\r?\n([\s\S]*?)\r?\n\1\r?\n/);
+    const env = readFileSync(envFile, "utf8");
+    const output = readFileSync(outputFile, "utf8");
+    expect(env).toContain("pnpm_config_store_dir=C:\\ci\\4\\_pnpm-store");
+    expect(env).toContain("pnpm_config_package_import_method=copy");
+    expect(env).not.toContain("NODE_OPTIONS");
+    const block = output.match(/node_options<<([^\r\n]+)\r?\n([\s\S]*?)\r?\n\1\r?\n/);
     expect(block?.[2]).toBe(
       '--require "' + join(actionPath, "pnpm-junctions.cjs") + '" --trace-warnings\n--no-warnings',
     );
