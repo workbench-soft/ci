@@ -1,9 +1,9 @@
 // node scripts/ios-profile.ts <bundle id> <out dir>: finds or makes the App Store profile of the app
 // through the App Store Connect API, on the team's one distribution certificate, and writes it to
 // <out dir>/<uuid>.mobileprovision. Prints the profile name for PROVISIONING_PROFILE_SPECIFIER.
-import { createPrivateKey, sign } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { ascJwt } from "./asc-jwt.ts";
 
 const { ASC_API_KEY_P8: pem, ASC_API_KEY_ID: kid, ASC_API_ISSUER_ID: iss } = process.env;
 const [bundleId, outDir] = process.argv.slice(2);
@@ -14,10 +14,7 @@ if (!pem || !kid || !iss || !bundleId || !outDir) {
 }
 
 type Item = { id: string; attributes: Record<string, string> };
-const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
-const now = Math.floor(Date.now() / 1000);
-const head = `${b64({ alg: "ES256", kid, typ: "JWT" })}.${b64({ iss, iat: now, exp: now + 1200, aud: "appstoreconnect-v1" })}`;
-const jwt = `${head}.${sign("sha256", Buffer.from(head), { key: createPrivateKey(pem), dsaEncoding: "ieee-p1363" }).toString("base64url")}`;
+const jwt = ascJwt(pem, kid, iss);
 
 async function api(method: string, path: string, body?: unknown): Promise<Item[]> {
   const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
