@@ -6,7 +6,7 @@ Shared GitHub Actions steps for the workbench-soft repos. A fix here reaches eac
 
 | Path                                          | What it does                                                                                                 |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `actions/setup`                               | Installs the tools from `mise.toml` and runs `pnpm install --frozen-lockfile`, copying packages on Windows   |
+| `actions/setup`                               | Installs pinned tools and prepares safe Windows pnpm for nested installs; root dependency install is optional |
 | `.github/workflows/dependabot-auto-merge.yml` | Verifies signed bot commits, requests immediate merge and dispatches main Checks; major updates can be gated |
 | `.github/workflows/merge-dependabot.yml`      | Calls that workflow for this repo's own Dependabot PRs, after a read-only readiness event                    |
 | `scripts/ios-check.ts`                        | Lists each Android only piece of an app with no iOS plan, and fails on one missing from `ios-check.json`     |
@@ -31,6 +31,9 @@ caller's steps too. On Windows it installs the tools one job at a time,
 since the PC runners share one mise folder. The generated PowerShell installer
 script runs with process-scoped RemoteSigned policy; the user's and machine's
 policies remain unchanged, and Group Policy restrictions still apply.
+On Windows the action also prepares a runner-local copy store and directory
+junction preload for every later pnpm install, including nested tasks when
+`pnpm-install: false` skips a root install.
 
 GitHub-hosted runners restore the mise tool cache and save it after installing
 the configured tools inside the mise action. The cache key includes

@@ -1,12 +1,12 @@
 name: Setup
-description: Installs the tools pinned in mise.toml and the pnpm dependencies from the lockfile.
+description: Installs pinned tools and prepares safe pnpm for later installs; root dependency installation is optional.
 
 inputs:
   install_args:
     description: Tools for mise to install, such as "node pnpm". Empty installs each tool in mise.toml.
     default: ""
   pnpm-install:
-    description: Set to "false" to skip pnpm install.
+    description: Set to "false" to skip the root pnpm install; Windows setup still prepares later nested installs.
     default: "true"
 
 runs:
@@ -76,6 +76,10 @@ runs:
         # Word splitting turns "node pnpm" into two tools, and an empty value into none.
         # shellcheck disable=SC2086
         mise install $MISE_INSTALL_ARGS
+    - name: Prepare Windows pnpm environment for nested installs
+      if: runner.os == 'Windows'
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/prepare-pnpm.sh"
     - if: inputs.pnpm-install == 'true'
       shell: bash
       run: |
@@ -83,19 +87,7 @@ runs:
           mise x -- pnpm install --frozen-lockfile
           exit 0
         fi
-        # Every hardlink of a file shares it: a delete of one link, such as an old checkout or a dev
-        # worktree, fails reads through the others with EBUSY. The runners get a store of their own,
-        # C:\ci\_pnpm-store, and copy from it, so no other link to a file they read ever exists.
-        store="$(cygpath -w "$(dirname "$(dirname "$RUNNER_WORKSPACE")")")\\_pnpm-store"
-        # The later steps of the job run pnpm too, and pnpm refuses a store other than the install's.
-        { echo "pnpm_config_store_dir=$store"; echo "pnpm_config_package_import_method=copy"; } >> "$GITHUB_ENV"
-        # pnpm links each package folder with a true symlink when the process may make one, and an
-        # elevated runner may. Windows 11 build 26300 then refuses to let it follow that link, and
-        # pnpm reads it as "UNKNOWN: unknown error, open". The preload makes junctions instead, for
-        # this install and each later Node process of the job.
-        preload="$(cygpath -m "$GITHUB_ACTION_PATH/pnpm-junctions.cjs")"
-        export NODE_OPTIONS="--require \"$preload\" ${NODE_OPTIONS:-}"
-        echo "NODE_OPTIONS=$NODE_OPTIONS" >> "$GITHUB_ENV"
+        store="$pnpm_config_store_dir"
         # The job start hook of local-ci deletes _trash-* folders beside the checkouts.
         trash_node_modules() {
           mv node_modules "$(dirname "$RUNNER_WORKSPACE")/_trash-$(date +%Y%m%d%H%M%S)-node_modules-$(basename "$RUNNER_WORKSPACE")"
