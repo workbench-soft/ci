@@ -33,6 +33,13 @@ flowchart LR
 | Affected   | `affected.ts`, Node, pnpm     | Says which products a push changed, from git and the pnpm graph |
 | Test       | `test-release.sh`, sh and git | Checks the two release scripts in a throwaway repo              |
 
+## iOS check module boundary
+
+`ios-check-native.ts` owns the native module, package and Gradle scan.
+`ios-check.ts` retains the public rule exports, platform detection,
+allow-file validation, reporting and CLI entry point. The action and local
+mise tasks continue to use the same entry point from the complete repo.
+
 ## Approved iOS trust
 
 `actions/ios-trusted-root` runs in the Actions Node 24 runtime without package

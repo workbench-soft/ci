@@ -39,7 +39,9 @@
 ### The check
 
 `node scripts/ios-check.ts <app dir>` reads fixed paths only, so it skips
-`node_modules`. An item has an id and a detail line:
+`node_modules`. `scripts/ios-check-native.ts` owns native module, package and
+Gradle detection; the entry point retains platform detection, allow-file
+validation and reporting. An item has an id and a detail line:
 
 | Id               | Found when                                                                                   |
 | ---------------- | -------------------------------------------------------------------------------------------- |

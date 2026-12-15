@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { scan } from "./ios-check.ts";
+import { androidOnlyGradle, androidOnlyPackages, scan } from "./ios-check.ts";
 
 let root: string;
 
@@ -42,5 +42,21 @@ test("reports Android billing and update coordinates from fixed Gradle paths", (
   expect(scan(root).map((item) => item.id)).toEqual([
     "gradle:com.android.billingclient",
     "gradle:com.google.android.play:app-update",
+  ]);
+});
+
+test("preserves the public rules and native finding order", () => {
+  expect(androidOnlyPackages["expo-intent-launcher"]).toBe(
+    "Android intents, its calls throw on iOS",
+  );
+  expect(androidOnlyGradle["com.android.billingclient"]).toBe("Google Play Billing");
+  write("package.json", JSON.stringify({ dependencies: { "expo-intent-launcher": "58" } }));
+  write("modules/speaker/expo-module.config.json", JSON.stringify({ platforms: ["android"] }));
+  write("android/build.gradle", 'implementation("com.android.billingclient:billing:8.0.0")');
+  expect(scan(root).map((item) => item.id)).toEqual([
+    "module:speaker",
+    "package:expo-intent-launcher",
+    "gradle:com.android.billingclient",
+    "wrapper:android",
   ]);
 });
