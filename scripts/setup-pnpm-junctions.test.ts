@@ -16,9 +16,12 @@ const prepare = readFileSync(new URL("../actions/setup/prepare-pnpm.sh", import.
 it("loads the junction preload for every Node process of a Windows job", () => {
   expect(prepare).toContain("$GITHUB_ACTION_PATH/pnpm-junctions.cjs");
   expect(prepare).toContain('NODE_OPTIONS="--require \\"$preload\\" ${NODE_OPTIONS:-}"');
-  expect(prepare).toContain('echo "NODE_OPTIONS<<$delimiter"');
-  expect(prepare).toContain('} >>"$GITHUB_ENV"');
-  expect(prepare).not.toContain("\\${NODE_OPTIONS:-}");
+  expect(prepare).toContain('echo "node_options<<$delimiter"');
+  expect(prepare).toContain('} >>"$GITHUB_OUTPUT"');
+  expect(prepare).not.toContain("NODE_OPTIONS<<");
+  expect(action).toContain("value: ${{ steps.prepare-windows-pnpm.outputs.node_options }}");
+  expect(action).toContain("id: prepare-windows-pnpm");
+  expect(action).toContain("NODE_OPTIONS: ${{ runner.os == 'Windows' && steps.prepare-windows-pnpm.outputs.node_options || env.NODE_OPTIONS }}");
 });
 
 it("prepares pnpm for nested installs even when the root install is disabled", () => {
