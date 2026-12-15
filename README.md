@@ -242,7 +242,7 @@ code or waiting for branch CI. Main checks start after merge.
 
 ## Test a change
 
-`mise run lint` runs actionlint on the workflows and oxlint and `tsc` on the scripts. `mise run test` checks the release scripts against a throwaway git repo, and `ios-check.ts` with Vitest. CI runs the same lint and tests on PRs and on each code push to main.
+`mise run lint` runs actionlint on the workflows and oxlint and `tsc` on the scripts. `mise run e2e` exercises the actual release and source-line commands against disposable Git repositories. `mise run test` includes those scenarios and the Vitest unit tests. CI runs the same lint and both test stages on main code pushes and when optional branch checks are enabled.
 
 Lint runs through `actions/setup`, so a broken setup action fails here first. A repo that calls `jdx/mise-action` directly should write `MISE_SHIMS_DIR=$RUNNER_TEMP/mise-shims` to `$GITHUB_ENV` before it, as the setup action does.
 
