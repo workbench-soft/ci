@@ -44,7 +44,9 @@ it.skipIf(process.platform === "win32")(
       expect(env).not.toContain("NODE_OPTIONS");
       const block = output.match(/node_options<<([^\r\n]+)\r?\n([\s\S]*?)\r?\n\1\r?\n/);
       expect(block?.[2]).toBe(
-        '--require "' + join(actionPath, "pnpm-junctions.cjs") + '" --trace-warnings\n--no-warnings',
+        '--require "' +
+          join(actionPath, "pnpm-junctions.cjs") +
+          '" --trace-warnings\n--no-warnings',
       );
     } finally {
       rmSync(temp, { recursive: true, force: true });
