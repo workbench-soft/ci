@@ -26,7 +26,12 @@ const dirs = (path: string): string[] =>
         .filter((d) => d.isDirectory())
         .map((d) => d.name)
     : [];
-export const gradleFiles = ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"];
+export const gradleFiles = [
+  "build.gradle",
+  "build.gradle.kts",
+  "settings.gradle",
+  "settings.gradle.kts",
+];
 
 function modules(app: string): Item[] {
   return dirs(join(app, "modules")).flatMap((name) => {
