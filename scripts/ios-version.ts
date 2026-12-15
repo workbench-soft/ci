@@ -3,6 +3,7 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ascJwt } from "./asc-jwt.ts";
+import { ascRequest } from "./asc-request.ts";
 
 export type Version = { version: string; state: string };
 // A version in these states takes a new build, so its string stays.
@@ -48,10 +49,7 @@ async function versionsOf(bundleId: string): Promise<Version[] | null> {
   const { ASC_API_KEY_P8: pem, ASC_API_KEY_ID: kid, ASC_API_ISSUER_ID: iss } = process.env;
   const jwt = ascJwt(pem ?? "", kid, iss);
   const get = async (path: string) => {
-    const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
-      headers: { Authorization: `Bearer ${jwt}` },
-    });
-    if (!res.ok) throw new Error(`GET ${path}: ${res.status} ${await res.text()}`);
+    const res = await ascRequest(jwt, path);
     return (await res.json()).data as { id: string; attributes: Record<string, string> }[];
   };
   const [app] = await get(`/v1/apps?filter[bundleId]=${encodeURIComponent(bundleId)}&limit=1`);

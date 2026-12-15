@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **App Store Connect requests** share the authenticated HTTP and error
+  boundary for version lookup and asset management without changing parsing,
+  credential timing or upload behavior.
+
 - **Setup test formatting** use the pinned Oxfmt quoting for the npm installer assertion; runtime behavior is unchanged.
 
 - **Mise npm installer** persist the setup action's selected package manager
