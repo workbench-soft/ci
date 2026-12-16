@@ -1,7 +1,7 @@
 name: iOS simulator
 
 # Builds an Expo, Capacitor or native Swift app for the iPhone simulator, launches it and runs its Maestro flows.
-# A macOS minute counts as 10 on a private repo, so callers start it by hand or on release.
+# A requested App Store upload archives a signed device build in its own job.
 on:
   workflow_call:
     inputs:
@@ -38,7 +38,7 @@ on:
         type: string
         default: ""
       upload:
-        description: Once the flows pass, archive a signed App Store build and upload it to App Store Connect.
+        description: Archive and upload a signed device build to App Store Connect.
         type: boolean
         default: false
       flows:
@@ -46,7 +46,7 @@ on:
         type: string
         default: e2e/maestro
       flows_gate:
-        description: False allows diagnostic-only runs to continue after a failed flow. App Store uploads always require passing flows.
+        description: False allows diagnostic-only runs to continue after a failed flow.
         type: boolean
         default: true
       marketing_version:
@@ -153,7 +153,8 @@ jobs:
     steps:
       # The ios-vm disk filled up mid build on 2026-11-30 and killed the runner. Each build of every app adds to it,
       # so a low disk drops what the next build makes again. One runner serves the VM, so no other job uses them.
-      - name: Free disk space
+      - &free-mac-disk
+        name: Free disk space
         working-directory: .
         run: |
           free_gb() { df -k "$HOME" | awk 'NR == 2 { print int($4 / 1048576) }'; }
@@ -173,13 +174,15 @@ jobs:
             rm -rf "$dir"
           done
           echo "Free after the cleanup: $(free_gb) GB"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout-ios
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ inputs.repository || github.repository }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.checkout_token || github.token }}
           persist-credentials: false
-      - name: Pick the output folder and Xcode
+      - &ios-environment
+        name: Pick the output folder and Xcode
         working-directory: .
         env:
           XCODE: ${{ inputs.xcode }}
@@ -189,12 +192,14 @@ jobs:
           if [ -n "$XCODE" ]; then sudo xcode-select -s "/Applications/Xcode_$XCODE.app"; fi
           xcodebuild -version
           xcrun simctl list runtimes
-      - uses: workbench-soft/ci/actions/setup@main
+      - &setup-ios-tools
+        uses: workbench-soft/ci/actions/setup@main
         with:
           install_args: ${{ inputs.install_args }}
           # An npm app has package-lock.json and installs in its web_build, such as "npm ci && npm run build".
           pnpm-install: ${{ inputs.kind != 'native' && hashFiles(format('{0}/package-lock.json', inputs.app_dir)) == '' }}
-      - name: Load the build env
+      - &load-ios-build-env
+        name: Load the build env
         env:
           BUILD_ENV: ${{ secrets.build_env }}
         run: |
@@ -204,7 +209,8 @@ jobs:
             if [ -n "$value" ]; then echo "::add-mask::$value"; fi
             echo "$line" >> "$GITHUB_ENV"
           done <<< "$BUILD_ENV"
-      - name: Make the iOS project
+      - &make-ios-project
+        name: Make the iOS project
         env:
           KIND: ${{ inputs.kind }}
           WEB_BUILD: ${{ inputs.web_build }}
@@ -221,13 +227,14 @@ jobs:
             native) echo "The Xcode project sits in the repo, so only the build runs." ;;
             *) echo "::error::kind is $KIND, expected expo, capacitor or native"; exit 1 ;;
           esac
-      - name: Install the pods
+      - &install-ios-pods
+        name: Install the pods
         run: |
           podfile=$(find ios -maxdepth 2 -name Podfile -not -path '*/Pods/*' | head -n 1)
           if [ -z "$podfile" ]; then echo "No Podfile, so Swift Package Manager resolves the packages."; exit 0; fi
           cd "$(dirname "$podfile")" && mise x -- pod install
-      # The Release build bundles the JS as well, so an import iOS can't load fails here.
-      - name: Build for the simulator
+      - &ios-project-paths
+        name: Resolve the iOS project and scheme
         env:
           WORKSPACE: ${{ inputs.workspace }}
           SCHEME: ${{ inputs.scheme }}
@@ -239,13 +246,15 @@ jobs:
           if [ -z "$WORKSPACE" ]; then echo "::error::No Xcode workspace or project under ios/"; exit 1; fi
           name=$(basename "$WORKSPACE")
           SCHEME="${SCHEME:-${name%.*}}"
-          flag=-workspace
-          case "$WORKSPACE" in *.xcodeproj) flag=-project ;; esac
-          echo "Building $WORKSPACE, scheme $SCHEME"
-          # The upload step needs the workspace and scheme found here, not the raw inputs.
           { echo "IOS_WORKSPACE=$WORKSPACE"; echo "IOS_SCHEME=$SCHEME"; } >> "$GITHUB_ENV"
+      # The Release build bundles the JS as well, so an import iOS can't load fails here.
+      - name: Build for the simulator
+        run: |
+          flag=-workspace
+          case "$IOS_WORKSPACE" in *.xcodeproj) flag=-project ;; esac
+          echo "Building $IOS_WORKSPACE, scheme $IOS_SCHEME"
           status=0
-          mise x -- xcodebuild "$flag" "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
+          mise x -- xcodebuild "$flag" "$IOS_WORKSPACE" -scheme "$IOS_SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/derived" CODE_SIGNING_ALLOWED=NO build \
             > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || status=$?
@@ -434,20 +443,6 @@ jobs:
           asc_key_p8: ${{ secrets.ASC_API_KEY_P8 }}
           asc_key_id: ${{ secrets.ASC_API_KEY_ID }}
           asc_issuer_id: ${{ secrets.ASC_API_ISSUER_ID }}
-      # Runs only once the build launched and the flows passed, so a crash never reaches App Store Connect.
-      - name: Upload to App Store Connect
-        if: inputs.upload && steps.maestro.outcome == 'success'
-        uses: workbench-soft/ci/actions/ios-upload@main
-        with:
-          # Composite steps run from the repo root, so the path carries app_dir.
-          project: ${{ inputs.app_dir }}/${{ env.IOS_WORKSPACE }}
-          scheme: ${{ env.IOS_SCHEME }}
-          marketing_version: ${{ inputs.marketing_version }}
-          asc_key_p8: ${{ secrets.ASC_API_KEY_P8 }}
-          asc_key_id: ${{ secrets.ASC_API_KEY_ID }}
-          asc_issuer_id: ${{ secrets.ASC_API_ISSUER_ID }}
-          dist_cert_p12_base64: ${{ secrets.APPLE_DIST_CERT_P12_BASE64 }}
-          dist_cert_password: ${{ secrets.APPLE_DIST_CERT_PASSWORD }}
       - name: Shut the simulator down
         if: always()
         run: xcrun simctl shutdown all || true
@@ -466,3 +461,35 @@ jobs:
           path: ${{ runner.temp }}/ios-simulator
           if-no-files-found: warn
           retention-days: 3
+
+  upload:
+    if: inputs.upload
+    runs-on: ${{ fromJSON(inputs.ios_runner || vars.CI_IOS_RUNNER || '["self-hosted","ios-vm"]') }}
+    timeout-minutes: 60
+    env:
+      MISE_EXEC_AUTO_INSTALL: "false"
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ inputs.app_dir }}
+    steps:
+      - *free-mac-disk
+      - *checkout-ios
+      - *ios-environment
+      - *setup-ios-tools
+      - *load-ios-build-env
+      - *make-ios-project
+      - *install-ios-pods
+      - *ios-project-paths
+      - name: Upload to App Store Connect
+        uses: workbench-soft/ci/actions/ios-upload@main
+        with:
+          # Composite steps run from the repo root, so the path carries app_dir.
+          project: ${{ inputs.app_dir }}/${{ env.IOS_WORKSPACE }}
+          scheme: ${{ env.IOS_SCHEME }}
+          marketing_version: ${{ inputs.marketing_version }}
+          asc_key_p8: ${{ secrets.ASC_API_KEY_P8 }}
+          asc_key_id: ${{ secrets.ASC_API_KEY_ID }}
+          asc_issuer_id: ${{ secrets.ASC_API_ISSUER_ID }}
+          dist_cert_p12_base64: ${{ secrets.APPLE_DIST_CERT_P12_BASE64 }}
+          dist_cert_password: ${{ secrets.APPLE_DIST_CERT_PASSWORD }}

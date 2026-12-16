@@ -135,6 +135,8 @@ runs:
         tail -n 40 "$work/archive.log"
         if [ "$status" -ne 0 ]; then grep -E 'error:' "$work/archive.log" | head -n 20 || true; exit "$status"; fi
 
+        bash "$SCRIPTS/ios-check-archive-privacy.sh" "$work/App.xcarchive"
+
         cat > "$work/export.plist" <<PLIST
         <?xml version="1.0" encoding="UTF-8"?>
         <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
