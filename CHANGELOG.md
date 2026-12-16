@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **iOS releases** archive and upload the signed device build independently of simulator and Maestro diagnostics. Review screenshots keep their flow validation. See [REL02](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md).
+
 - **Affected deploys** use the deploy workflow’s own successful runs to detect changes. Source-line diagnostics stay in Checks. See [REL01](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md).
 
 - **App Store Connect requests** share the authenticated HTTP and error
