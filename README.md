@@ -251,8 +251,7 @@ A change reaches every repo on merge. Before the merge, point one repo at the br
 ## Releases
 
 A push to `main` that passes Lint gets a release, such as `v2026.10.30.1`.
-Release starts on `workflow_run` once Lint passes, so no job holds a runner
-while it waits. A run by hand publishes only when Lint of the commit passed.
+Release starts from main pushes and permitted manual runs. Lint reports independently.
 If Git cannot list the release tags, version selection stops with an error
 rather than guessing the first version of the day. Preview tags and tags with
 extra components do not count as daily releases. Its notes list the commits

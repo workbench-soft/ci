@@ -172,15 +172,14 @@ existing actual composite-action checks.
   - **A copy of the step in each public repo** the copies drift.
 - **Cost to undo** low. One setting, and the two `runs-on` lines.
 
-### Releases: a date tag after each green Lint
+### Releases from main
 
-- **Picked** `release.yml` starts on `workflow_run` once Lint passes on a
-  push to `main`, so no job holds a runner while it waits. It tags that
+- **Picked** `release.yml` starts on a source push to `main`. Lint runs independently. It tags that
   commit, such as `v2026.10.30.1`.
 - **Why** the org rule gives every repo a release with a date version. A
   merge left no tagged point to go back to.
 - **Trade-off** the tag gives the date only, with no size of the change. A push of
-  Markdown only skips Lint, so it gets no release.
+  Markdown only skips Release.
 - **Rejected**
   - **Semver tags** the callers read `@main` and skip the version
     number.
