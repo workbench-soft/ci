@@ -1,9 +1,9 @@
 name: Affected
-description: Says whether a product of the repo changed since its last green run or its last release, so CI skips the jobs of an unchanged one.
+description: Says whether a product changed since a successful run or a release, so CI skips the jobs of an unchanged one.
 
 inputs:
   since:
-    description: '"checks" compares with the last green run of this workflow on main, "release" with the last tag that matches tag.'
+    description: '"checks" compares with the last green run of this workflow on main, "release" with the last matching tag. "deploy" compares with the last green run of the deploy workflow and runs no source-line diagnostic.'
     required: true
   product:
     description: A product of .github/affected.json. Empty means the whole repo.

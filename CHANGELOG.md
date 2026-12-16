@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Affected deploys** use the deploy workflow’s own successful runs to detect changes. Source-line diagnostics stay in Checks. See [REL01](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md).
+
 - **App Store Connect requests** share the authenticated HTTP and error
   boundary for version lookup and asset management without changing parsing,
   credential timing or upload behavior.
