@@ -1,5 +1,5 @@
 // Says whether a product of the repo changed since a base, so CI skips the jobs of an unchanged one.
-//   node affected.ts --since checks|release [--product <name>] [--tag <glob>] [--base <commit>]
+//   node affected.ts --since checks|deploy|release [--product <name>] [--tag <glob>] [--base <commit>]
 // Writes run, all, base, packages and filter to $GITHUB_OUTPUT and the reasons to $GITHUB_STEP_SUMMARY.
 // The plan sits in specs/affected-ci.md of the workspace repo.
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
@@ -40,8 +40,9 @@ else if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch")
   reason = "a run by hand checks and builds everything";
 else if (values.since === "release")
   [candidate, reason] = releaseBase(values.tag || productOf(config, product).tag || "v*");
-else if (values.since === "checks") [candidate, reason] = checksBase(workflowFile, head);
-else throw new Error("--since takes checks or release");
+else if (values.since === "checks" || values.since === "deploy")
+  [candidate, reason] = checksBase(workflowFile, head);
+else throw new Error("--since takes checks, deploy or release");
 
 const { base, why, files } = compareBase(candidate, reason);
 const result = decide({
