@@ -200,3 +200,12 @@ produced `ERR_MODULE_NOT_FOUND: globby` for the installed Markdownlint CLI.
 - **Acceptance** a caller installs and runs an npm-backed tool through the
   same package manager. Verify the shared CI main run and a caller's main
   Checks; do not treat this spec entry as a successful runtime check.
+
+## 2026-12-17 Replace npm tools an elevated runner can't read
+
+Workspace Checks [49963982463](https://github.com/workbench-soft/workspace/actions/runs/49963982463) on FENRIR-2 and 49959748357 on FENRIR-4 failed with `Unable to resolve @typescript/typescript-win32-x64`. The same commit line passed lint on NIFELHEIM-3.
+
+- **Cause** mise once installed npm tools with its own installer, which links packages under `node_modules\.mise` with true symlinks. Elevated runners on build 26300 can't follow them. `MISE_NPM_PACKAGE_MANAGER=npm` gives plain folders, but `mise install` skips a tool already on disk, so the old copy stayed.
+- **Evidence** the stack trace from FENRIR names the `.mise` folder. The same layout on NIFELHEIM, where runners aren't elevated, runs fine. FENRIR's disk was not inspected.
+- [ ] LINK01: on an elevated Windows runner, `actions/setup` reinstalls each npm tool of the job that still has `node_modules\.mise`, under the shared install lock. Depends on: none. Paths: `actions/setup/`, `scripts/setup-linked-tools.test.ts`. Acceptance: the old layout is replaced once, other tools and plain runners stay as they are, a failed reinstall warns and setup goes on. State: planned.
+- [ ] LINK02: the `workspace` repo pins the new setup revision, and its Checks pass lint on FENRIR. Depends on: LINK01. State: planned.
