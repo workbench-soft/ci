@@ -65,6 +65,7 @@ runs:
           try { $acquired = $mutex.WaitOne([TimeSpan]::FromMinutes(30)) }
           catch [System.Threading.AbandonedMutexException] { $acquired = $true }
           if (-not $acquired) { throw 'Timed out waiting for the shared mise install lock' }
+          & (Join-Path $env:GITHUB_ACTION_PATH 'refresh-linked-tools.ps1')
           & mise install @tools
           if ($LASTEXITCODE -ne 0) { throw "mise install failed with exit code $LASTEXITCODE" }
         } finally {
