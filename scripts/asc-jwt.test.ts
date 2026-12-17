@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ascJwt } from "./asc-jwt.ts";
 
 describe("App Store Connect JWT", () => {
-  it("preserves ES256 claims, 20-minute lifetime and raw P-256 signature", () => {
+  it("preserves ES256 claims, a lifetime that fits a runner clock 1 minute off and raw P-256 signature", () => {
     const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
     const pem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
     const token = ascJwt(pem, "key-id", "issuer-id", 1000);
@@ -16,8 +16,8 @@ describe("App Store Connect JWT", () => {
     });
     expect(JSON.parse(Buffer.from(payload, "base64url").toString())).toEqual({
       iss: "issuer-id",
-      iat: 1000,
-      exp: 2200,
+      iat: 940,
+      exp: 2080,
       aud: "appstoreconnect-v1",
     });
     const bytes = Buffer.from(signature, "base64url");

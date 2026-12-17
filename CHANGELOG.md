@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **App Store 401** a runner clock a second fast no longer makes Apple refuse the token. It starts 1 minute back and ends 18 minutes ahead, inside Apple's 20 minute limit.
+
 - **iOS releases** archive and upload the signed device build independently of simulator and Maestro diagnostics. Review screenshots keep their flow validation. See [REL02](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md).
 
 - **Affected deploys** use the deploy workflow’s own successful runs to detect changes. Source-line diagnostics stay in Checks. See [REL01](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md).
