@@ -176,7 +176,7 @@ that is not first in the list; they do not contact App Store Connect.
 `scripts/asc-jwt.ts` constructs the same ES256 bearer token for version lookup,
 provisioning profiles and screenshot uploads. Callers retain their own credential
 validation, token creation timing and request handling. A regression test verifies
-the JWT claims, 20-minute expiry and raw P-256 signature using an ephemeral key;
+the JWT claims, 19-minute lifetime and raw P-256 signature using an ephemeral key;
 it does not contact App Store Connect.
 
 ## 2026-12-16 Shared App Store Connect request boundary
