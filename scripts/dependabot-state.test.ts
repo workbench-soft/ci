@@ -1,5 +1,8 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { decide } from "./dependabot-state.fixture.js";
+
+// Each case starts Bash and its tools, and that takes seconds on a busy Windows PC.
+vi.setConfig({ testTimeout: 30_000 });
 
 const green = { id: 1, status: "completed", conclusion: "success" };
 test("signed patch merges without waiting for missing branch CI", () => {

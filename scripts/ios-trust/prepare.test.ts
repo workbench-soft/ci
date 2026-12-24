@@ -22,7 +22,9 @@ describe("scoped simulator trust provisioning", () => {
     })!;
     expect(readFileSync(result.bundle, "utf8")).toContain(rootB.trim());
     expect(readFileSync(result.bundle, "utf8")).toContain(rootA.trim());
-    expect(statSync(result.bundle).mode & 0o777).toBe(0o600);
+    // Windows has no owner-only mode and reports read and write for all.
+    const ownerOnly = process.platform === "win32" ? 0o666 : 0o600;
+    expect(statSync(result.bundle).mode & 0o777).toBe(ownerOnly);
     expect(calls[0]).toEqual({
       file: "/usr/bin/security",
       args: [
