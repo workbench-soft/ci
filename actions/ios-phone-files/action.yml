@@ -1,0 +1,23 @@
+name: Files on the iPhone simulator
+description: Puts files into "On My iPhone" before the Maestro flows, or compares the files there with the expected ones after them.
+inputs:
+  mode:
+    description: put or check.
+    required: true
+  simulator:
+    description: The udid of the booted simulator.
+    required: true
+  folder:
+    description: The folder to copy in, or the files the flows have to leave.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Put or compare the files
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        SIM_UDID: ${{ inputs.simulator }}
+        FOLDER: ${{ inputs.folder }}
+        SCRIPTS: ${{ github.action_path }}/../../scripts
+      run: node "$SCRIPTS/ios-phone-files.ts" "$MODE" "$SIM_UDID" "$FOLDER"

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Files in iPhone flows** `ios-simulator.yml` takes `phone_files` and `phone_files_after`. A flow can work on real files in "On My iPhone", and the run compares what it left there.
 - **App Store 401** a runner clock a second fast no longer makes Apple refuse the token. It starts 1 minute back and ends 18 minutes ahead, inside Apple's 20 minute limit.
 - **Old npm tools on Windows** `actions/setup` installs npm tools again on an elevated runner when mise had linked them with true symlinks. TypeScript on FENRIR failed with `Unable to resolve @typescript/typescript-win32-x64`.
 
