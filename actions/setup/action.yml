@@ -66,6 +66,18 @@ runs:
           catch [System.Threading.AbandonedMutexException] { $acquired = $true }
           if (-not $acquired) { throw 'Timed out waiting for the shared mise install lock' }
           & (Join-Path $env:GITHUB_ACTION_PATH 'refresh-linked-tools.ps1')
+          if ($tools.Count -gt 0) {
+            $pending = @(& (Join-Path $env:GITHUB_ACTION_PATH 'pending-tools.ps1') -Tools $tools)
+            $ready = @($tools | Where-Object { $_ -notin $pending })
+            if ($ready.Count -gt 0) { Write-Output "Already installed at the pinned version: $($ready -join ', ')" }
+            if ($pending.Count -eq 0) {
+              # mise install with no names would install each tool in mise.toml. The job's shim folder still needs its shims.
+              & mise reshim
+              if ($LASTEXITCODE -ne 0) { throw "mise reshim failed with exit code $LASTEXITCODE" }
+              return
+            }
+            $tools = $pending
+          }
           & mise install @tools
           if ($LASTEXITCODE -ne 0) { throw "mise install failed with exit code $LASTEXITCODE" }
         } finally {
