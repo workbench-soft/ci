@@ -45,6 +45,14 @@ on:
         description: The Maestro flows folder, relative to app_dir. A repo with a second app keeps its flows apart.
         type: string
         default: e2e/maestro
+      phone_files:
+        description: A folder whose files go into "On My iPhone" before the flows, relative to app_dir.
+        type: string
+        default: ""
+      phone_files_after:
+        description: The files "On My iPhone" has to hold after the flows, relative to app_dir.
+        type: string
+        default: ""
       flows_gate:
         description: False allows diagnostic-only runs to continue after a failed flow.
         type: boolean
@@ -343,6 +351,13 @@ jobs:
             xcrun simctl spawn "$SIM_UDID" log show --last 1m --style compact --predicate "process == \"$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")\"" 2>/dev/null | grep -iE -A 30 "fatal|exception|terminat|error" | tail -n 120 || true
             exit 1
           fi
+      - name: Put files on the iPhone
+        if: inputs.phone_files != ''
+        uses: workbench-soft/ci/actions/ios-phone-files@main
+        with:
+          mode: put
+          simulator: ${{ env.SIM_UDID }}
+          folder: ${{ inputs.app_dir }}/${{ inputs.phone_files }}
       - name: Run the Maestro flows
         id: maestro
         continue-on-error: ${{ !inputs.flows_gate && !inputs.upload }}
@@ -421,6 +436,13 @@ jobs:
             done
           fi
           exit "$status"
+      - name: Compare the files on the iPhone
+        if: inputs.phone_files_after != '' && steps.maestro.outcome == 'success'
+        uses: workbench-soft/ci/actions/ios-phone-files@main
+        with:
+          mode: check
+          simulator: ${{ env.SIM_UDID }}
+          folder: ${{ inputs.app_dir }}/${{ inputs.phone_files_after }}
       # A purchase needs a picture of the app selling it before App Review takes it. CI artifacts can be full, so the
       # flows' own screenshots go straight to App Store Connect.
       - name: Upload the purchase review screenshots
