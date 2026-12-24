@@ -36,8 +36,8 @@ empty, unrelated-only and whitespace-only custom notes without calling Play.
 
 **Plan.**
 
-- [ ] P01: `scripts/play/` opens a resumable upload and sends the bundle in 8 MB parts. After a drop it asks Play how much arrived and goes on from there. It gives up after 8 failures with no progress between them. Tests: `pnpm test play`, against a local server that drops connections.
-- [ ] P02: the action runs on the runner's own Node, with the same inputs, notes, track check, `status: completed` and review flag. `r0adkll/upload-google-play` goes, since it has no resume and always sends the file itself.
+- [x] P01: `scripts/play/` opens a resumable upload and sends the bundle in 8 MB parts. After a drop it asks Play how much arrived and goes on from there. It gives up after 8 failures with no progress between them. Tests: `pnpm test play`, against a local server that drops connections.
+- [x] P02: the action runs on the runner's own Node, with the same inputs, notes, track check, `status: completed` and review flag. `r0adkll/upload-google-play` goes, since it has no resume and always sends the file itself.
 - [ ] P03: a Shuttrix bundle from `main` reaches its Play track through the new action.
 
 **Commit rule.** The request that publishes the release goes out once. A drop there has an unknown result, so the step fails and says to check Play Console.

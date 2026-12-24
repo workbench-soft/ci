@@ -220,7 +220,8 @@ jobs:
     track: ${{ vars.PLAY_TRACK }}
 ```
 
-- **Notes** the action writes `whatsnew-<locale>` for `en-US`, `en-AU`, `ru-RU`, `de-DE`, `fr-FR`, `es-ES`, `zh-CN`, `ja-JP`, `ko-KR` and `no-NO` from `actions/play-upload/notes.json`. A language missing from the listing still passes Play's check.
+- **Notes** the action sends the text for `en-US`, `en-AU`, `ru-RU`, `de-DE`, `fr-FR`, `es-ES`, `zh-CN`, `ja-JP`, `ko-KR` and `no-NO` from `actions/play-upload/notes.json`. A language missing from the listing still passes Play's check.
+- **Dropped connection** the bundle goes up in 8 MB parts, and a drop resumes at the last part Play holds. The log shows each part. A drop on the final commit fails the step, since its result is unknown.
 - **Own notes** `notes_dir` points at a folder of the repo's own `whatsnew-*` files.
   Custom notes must contain nonblank `whatsnew-*` files; an empty override fails before upload.
 - **Extras** `mapping_file` sends the R8 mapping. `changes_not_sent_for_review: "true"` uploads without a review request, for an app Play won't send on its own.
