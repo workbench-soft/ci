@@ -209,3 +209,12 @@ Workspace Checks [49963982463](https://github.com/workbench-soft/workspace/actio
 - **Evidence** the stack trace from FENRIR names the `.mise` folder. The same layout on NIFELHEIM, where runners aren't elevated, runs fine. FENRIR's disk was not inspected.
 - [x] LINK01: on an elevated Windows runner, `actions/setup` reinstalls each installed npm tool that still has `node_modules\.mise`, under the shared install lock. Depends on: none. Paths: `actions/setup/`, `scripts/setup-linked-tools.test.ts`. Acceptance: the old layout is replaced once, tools named only in a mise task count too, other tools and plain runners stay as they are, a failed reinstall warns and setup goes on. State: verified on FENRIR. Evidence: the test runs the script against a stand-in mise; `workspace` main Checks run 49992459346 passed `mise run lint` on FENRIR-4 with setup `bde9151`.
 - [x] LINK02: the `workspace` repo pins the new setup revision, and its Checks pass lint on FENRIR. Depends on: LINK01. State: verified. Evidence: [workspace#884](https://github.com/workbench-soft/workspace/pull/884) pins `bde9151`; run [49992459346](https://github.com/workbench-soft/workspace/actions/runs/49992459346) passed lint on FENRIR-4. Its tests failed in `agent-activation`, a separate FENRIR-only failure.
+
+## 2026-12-25 Setup passes while conda-forge is down (WBS-21)
+
+Shuttrix release [51606633342](https://github.com/workbench-soft/memories/actions/runs/51606633342) failed in setup with a 403 from conda-forge, with the pinned `ffmpeg` on disk.
+
+- **Cause** `mise install ffmpeg` lists the versions of a conda tool before it checks the disk. A bare `mise install` checks the disk first and passes. mise 2026.12.9 and 2026.12.15 both do this.
+- **Choice** the setup action covers each caller and each conda tool. A swap to the Gyan `ffmpeg` build would tie the repos to Windows.
+- **Limit** a tool missing from the disk still needs conda-forge, such as on a new PC or after a version bump.
+- [ ] CONDA01: on a Windows runner, `actions/setup` leaves out named tools installed at their exact pin. Depends on: none. Paths: `actions/setup/`, `scripts/setup-pending-tools.test.ts`. Acceptance: setup passes with conda-forge answering 403, `rust` and loose pins still go to `mise install`, and `memories` Checks on main pass setup.
