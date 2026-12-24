@@ -22,3 +22,22 @@ shared language strings.
 Acceptance: execute the actual composite shell step with temporary directories;
 verify all ten shared files, a valid custom override and rejected missing,
 empty, unrelated-only and whitespace-only custom notes without calling Play.
+
+## 2026-12-25 Resume a dropped upload
+
+**Problem.** The action sent the whole bundle as one request through `r0adkll/upload-google-play`. A dropped connection ended the release with `socket hang up`.
+
+**Evidence.**
+
+- **Shuttrix** runs 51644781049 and 51672303826 of `memories` lost the upload after 282 and 113 seconds.
+- **property-trends** run 51649765614 lost it twice in a row, after 98 and 97 seconds. A plain second try did not help.
+- **Same PC** all of them ran on NIFELHEIM. FENRIR sent 15 of 15 bundles from 2026-12-19 to 2026-12-24.
+- **Not only Play** `fetch failed` ended 2 Store release runs on FENRIR at 18:54 and 19:07 UTC, around the first drop. What drops the line is not known.
+
+**Plan.**
+
+- [x] P01: `scripts/play/` opens a resumable upload and sends the bundle in 8 MB parts. After a drop it asks Play how much arrived and goes on from there. It gives up after 8 failures with no progress between them. Tests: `pnpm test play`, against a local server that drops connections.
+- [x] P02: the action runs on the runner's own Node, with the same inputs, notes, track check, `status: completed` and review flag. `r0adkll/upload-google-play` goes, since it has no resume and always sends the file itself.
+- [ ] P03: a Shuttrix bundle from `main` reaches its Play track through the new action.
+
+**Commit rule.** The request that publishes the release goes out once. A drop there has an unknown result, so the step fails and says to check Play Console.
