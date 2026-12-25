@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Stuck simulator** `ios-simulator.yml` prints the busiest processes before the flows and after a failed one, with the call stack of the app. Two SpotTheCam runs ended with no screen and no log.
 - **Dropped Play uploads** `actions/play-upload` sends a bundle in 8 MB parts and goes on from the last stored part after a dropped connection. Shuttrix and property-trends releases failed with `socket hang up`.
 - **Files in iPhone flows** `ios-simulator.yml` takes `phone_files` and `phone_files_after`. A flow can work on real files in "On My iPhone", and the run compares what it left there.
 - **conda-forge outage** `actions/setup` leaves out each named tool that is on disk at its exact pin. A Shuttrix release failed on `ffmpeg`, since `mise install ffmpeg` asks conda-forge for versions even then.
