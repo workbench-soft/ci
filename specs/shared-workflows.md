@@ -225,5 +225,6 @@ SpotTheCam run [51825407689](https://github.com/workbench-soft/spotthecam/action
 
 - **Cause** the runner lists each `PATH` folder to find `bash`. Its [WhichUtil](https://github.com/actions/runner/blob/main/src/Runner.Sdk/Util/WhichUtil.cs) skips a folder it has no rights to, and stops on a folder in use. `latest` is a link that all jobs on the PC share.
 - **Choice** the install lock can't cover this, since the runner does the lookup outside any step. The action puts the shell folders first, so the lookup ends before the mise links.
+- **Script name** the runner gives the script of a custom shell no `.ps1` extension, and `powershell -File` refuses such a file. The first version failed every Windows job that way, as in KeepPad run [51831092683](https://github.com/workbench-soft/keeppad/actions/runs/51831092683). The step MUST read the script with `-Command`.
 - **Limit** a caller step with another shell, such as `pwsh`, still walks the mise folders.
 - [ ] SHELL01: on Windows, `actions/setup` puts the folders of PowerShell and Git's bash first in `PATH`. Depends on: none. Paths: `actions/setup/action.yml`, `scripts/setup-shell-path.test.ts`. Acceptance: the unit test passes, and an app repo's main run passes setup and finds bash in `C:\Program Files\Git\bin`. State: merged code waits for a run.
