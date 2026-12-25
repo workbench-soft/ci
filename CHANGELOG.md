@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Mac freed sooner** `ios-simulator.yml` gives the simulator 2 minutes to shut down. A simulator that stopped answering held the one Mac past a cancel, and other apps waited for it.
 - **First Play release** `actions/play-upload` leaves a draft release when the app is not published yet. Play refuses any other kind there.
 - **Calm Mac first** `ios-simulator.yml` waits up to 5 minutes for the load to drop below 10 before the flows, and a failed flow lists the web pages that iOS ended.
 - **Stuck simulator** `ios-simulator.yml` prints the busiest processes before the flows and after a failed one, with the call stack of the app. Two SpotTheCam runs ended with no screen and no log.

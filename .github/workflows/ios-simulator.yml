@@ -495,8 +495,11 @@ jobs:
           asc_key_p8: ${{ secrets.ASC_API_KEY_P8 }}
           asc_key_id: ${{ secrets.ASC_API_KEY_ID }}
           asc_issuer_id: ${{ secrets.ASC_API_ISSUER_ID }}
+      # A simulator that stopped answering hangs its own shutdown, and the one Mac then serves no other run.
       - name: Shut the simulator down
         if: always()
+        timeout-minutes: 2
+        continue-on-error: true
         run: xcrun simctl shutdown all || true
       - name: Collect crash reports
         if: always()
