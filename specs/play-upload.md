@@ -43,3 +43,9 @@ empty, unrelated-only and whitespace-only custom notes without calling Play.
 **Commit rule.** The request that publishes the release goes out once. A drop there has an unknown result, so the step fails and says to check Play Console.
 
 **Verified.** Run 51684021262 of `memories` at f4d74d07 sent 106.7 MB in 14 parts from NIFELHEIM on 2026-12-25 and put v2026.12.25.4 on the `production` track. The line held, so a resume against the real Play is still unseen. The tests cover it with a local server.
+
+## 2026-12-25 First release of a new app
+
+**Problem.** Play takes only draft releases while an app is unpublished. The action always sent `status: completed`, so the first bundle of a new app needed an upload by hand.
+
+- [x] P04: when Play refuses the commit for that reason, the action sends the same bundle again as a draft release in the same edit. A warning says to publish it in Play Console. Any other refusal still fails. Tests: `pnpm test play`. The first real run is Foldwell.
