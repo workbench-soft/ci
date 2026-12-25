@@ -218,3 +218,12 @@ Shuttrix release [51606633342](https://github.com/workbench-soft/memories/action
 - **Choice** the setup action covers each caller and each conda tool. A swap to the Gyan `ffmpeg` build would tie the repos to Windows.
 - **Limit** a tool missing from the disk still needs conda-forge, such as on a new PC or after a version bump.
 - [x] CONDA01: on a Windows runner, `actions/setup` leaves out named tools installed at their exact pin. Depends on: none. Paths: `actions/setup/`, `scripts/setup-pending-tools.test.ts`. Acceptance: setup passes with conda-forge answering 403, `rust` and loose pins still go to `mise install`, and `memories` Checks on main pass setup. State: verified. Evidence: with conda-forge refused, the old step exits 1 and the new one exits 0 on the CI tools of FENRIR. On `memories` main, setup passed in [Checks 51675771443](https://github.com/workbench-soft/memories/actions/runs/51675771443) and [Shuttrix checks 51675771499](https://github.com/workbench-soft/memories/actions/runs/51675771499).
+
+## 2026-12-26 Shells come before the mise folders
+
+SpotTheCam run [51825407689](https://github.com/workbench-soft/spotthecam/actions/runs/51825407689) failed in setup on NIFELHEIM-4 with `The process cannot access the file 'C:\ci\_mise\installs\actionlint\latest' because it is being used by another process`.
+
+- **Cause** the runner lists each `PATH` folder to find `bash`. Its [WhichUtil](https://github.com/actions/runner/blob/main/src/Runner.Sdk/Util/WhichUtil.cs) skips a folder it has no rights to, and stops on a folder in use. `latest` is a link that all jobs on the PC share.
+- **Choice** the install lock can't cover this, since the runner does the lookup outside any step. The action puts the shell folders first, so the lookup ends before the mise links.
+- **Limit** a caller step with another shell, such as `pwsh`, still walks the mise folders.
+- [ ] SHELL01: on Windows, `actions/setup` puts the folders of PowerShell and Git's bash first in `PATH`. Depends on: none. Paths: `actions/setup/action.yml`, `scripts/setup-shell-path.test.ts`. Acceptance: the unit test passes, and an app repo's main run passes setup and finds bash in `C:\Program Files\Git\bin`. State: merged code waits for a run.
