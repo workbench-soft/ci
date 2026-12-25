@@ -8,26 +8,29 @@ const path = new URL("../actions/setup/action.yml", import.meta.url);
 const action = readFileSync(path, "utf8").replaceAll("\r\n", "\n");
 const step = action.split("- name: Install the tools, one job at a time on the PC")[1] ?? "";
 const windows = step.split("- name: Install the tools\n")[0] ?? "";
+const script = new URL("../actions/setup/install-tools.ps1", import.meta.url);
+const install = readFileSync(script, "utf8");
 const shell = windows.match(/^\s+shell: (.*)\r?$/m)?.[1]?.trim();
 const expected = 'powershell -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"';
 
 it("scopes Windows script policy and retains the install mutex", () => {
   expect(shell).toBe(expected);
   expect(windows).toContain("runner.os == 'Windows'");
-  expect(windows).toContain("$ErrorActionPreference = 'Stop'");
-  expect(windows).toContain("Global\\WorkbenchSoftMiseInstall");
-  expect(windows).toContain("$mutex.ReleaseMutex()");
-  expect(windows).toContain("$mutex.Dispose()");
-  expect(windows).toContain("if ($LASTEXITCODE -ne 0)");
-  expect(windows).not.toMatch(/Set-ExecutionPolicy|Bypass|Unrestricted/);
+  expect(windows).toContain("install-tools.ps1");
+  expect(install).toContain("$ErrorActionPreference = 'Stop'");
+  expect(install).toContain("Global\\WorkbenchSoftMiseInstall");
+  expect(install).toContain("$mutex.ReleaseMutex()");
+  expect(install).toContain("$mutex.Dispose()");
+  expect(install).toContain("if ($LASTEXITCODE -ne 0)");
+  expect(windows + install).not.toMatch(/Set-ExecutionPolicy|Bypass|Unrestricted/);
 });
 
 it("checks the selected Node and pnpm binaries before waiting for the install mutex", () => {
-  expect(windows).toContain("mise which $tool");
-  expect(windows).toContain("Test-Path -LiteralPath $resolved -PathType Leaf");
-  expect(windows).toContain("$tools.Count -gt 0");
-  expect(windows.indexOf("if ($ready)")).toBeLessThan(windows.indexOf("$mutex.WaitOne"));
-  expect(windows).toContain("mise install @tools");
+  expect(install).toContain("mise which $tool");
+  expect(install).toContain("Test-Path -LiteralPath $resolved -PathType Leaf");
+  expect(install).toContain("$tools.Count -gt 0");
+  expect(install.indexOf("if ($ready)")).toBeLessThan(install.indexOf("$mutex.WaitOne"));
+  expect(install).toContain("mise install @tools");
 });
 
 it.skipIf(process.platform !== "win32")(
