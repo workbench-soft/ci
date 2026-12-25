@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **First Play release** `actions/play-upload` leaves a draft release when the app is not published yet. Play refuses any other kind there.
+- **Calm Mac first** `ios-simulator.yml` waits up to 5 minutes for the load to drop below 10 before the flows, and a failed flow lists the web pages that iOS ended.
 - **Stuck simulator** `ios-simulator.yml` prints the busiest processes before the flows and after a failed one, with the call stack of the app. Two SpotTheCam runs ended with no screen and no log.
 - **Dropped Play uploads** `actions/play-upload` sends a bundle in 8 MB parts and goes on from the last stored part after a dropped connection. Shuttrix and property-trends releases failed with `socket hang up`.
 - **Files in iPhone flows** `ios-simulator.yml` takes `phone_files` and `phone_files_after`. A flow can work on real files in "On My iPhone", and the run compares what it left there.
