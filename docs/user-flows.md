@@ -27,7 +27,7 @@ flowchart LR
 2. The `ios-check` job runs `ios-check.ts`. A missing item stops the run.
 3. The macOS job makes the iOS project, installs the pods and builds for the simulator.
 4. A simulator is erased and boots. If approved-root secrets are configured, their exact fingerprint allowlist is verified and the roots are installed into that simulator. The app then installs and launches, and `launch.png` is taken.
-5. Maestro runs the flows under `e2e/maestro/`.
+5. Maestro runs the flows under `e2e/maestro/`. If the simulator itself hung, it restarts and the flows run again, at most 3 tries.
 6. The `ios-simulator` artifact uploads, also after a failure.
 
 ```mermaid

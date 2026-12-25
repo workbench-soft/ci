@@ -6,14 +6,8 @@ set -euo pipefail
 seconds="${BOOT_LIMIT_SECONDS:-240}"
 no_match=3
 
-# macOS has no `timeout`. The command gets its own process group, so what it started ends with it.
-limit() {
-  perl -e '
-    my $seconds = shift; my $pid = fork;
-    if (!$pid) { setpgrp(0, 0); exec @ARGV; exit 127 }
-    $SIG{ALRM} = sub { kill(-9, $pid); waitpid($pid, 0); exit 124 };
-    alarm $seconds; waitpid($pid, 0); exit($? & 127 ? 1 : $? >> 8)' "$@"
-}
+# shellcheck source=actions/ios-boot/limit.sh
+. "$(dirname "$0")/limit.sh"
 
 # Picks the named iPhone, or else a plain model such as "iPhone 17" on the newest iOS runtime that has one.
 # The foldable iPhone Duo of iOS 27 comes last: its status pill covers the top right corner, where apps

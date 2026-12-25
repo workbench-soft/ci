@@ -1,0 +1,2 @@
+# A script that loads another one gets checked with it, in the lint task and in the commit hook alike.
+external-sources=true
