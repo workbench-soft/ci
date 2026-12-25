@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Hung simulator** `ios-simulator.yml` runs the flows through `actions/ios-flows`. When the simulator itself hung, it restarts and the flows run again, at most 3 tries. A fault of the app still fails at once. A SpotTheCam run lost both flows to such a hang.
 - **Setup on Windows** the shell lookup step runs again. The runner gives its script no `.ps1` extension, so PowerShell refused it and each Windows job failed in setup.
 - **Shell lookup on Windows** `actions/setup` puts the folders of bash and PowerShell ahead of the mise tool folders. A SpotTheCam run failed with "The process cannot access the file" on a mise link that another job was using.
 - **Boot limit** `actions/ios-boot` gives a simulator boot 4 minutes, restarts the simulator service, tries once more, then fails with a clear error. A Tick-a-Lot run hung in the boot for 55 minutes and held the one Mac.

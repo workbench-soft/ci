@@ -214,10 +214,10 @@ it does not contact App Store Connect.
   apps and roots, the load drops, and all flows run again. At most 3 tries.
 - **Limit** flows that change the files of `phone_files` start the new try with
   the changed files.
-- [ ] CI-IOS-HANG-01: `actions/ios-flows/flows.sh` runs the flows and does the
+- [x] CI-IOS-HANG-01: `actions/ios-flows/flows.sh` runs the flows and does the
       above. Depends on: none. Paths: `actions/ios-flows/`, `actions/ios-boot/`,
       `ios-simulator.yml`. Acceptance: a hang gets a new try and a failed
       assertion does not. Tests: `.github/scripts/test-ios-flows.sh`.
-      State: planned. Evidence: none.
+      State: implemented. Evidence: 8 of 8 cases of the test pass on Windows.
 - [ ] CI-IOS-HANG-02: an iOS run of an app passes through the script on the Mac.
       Depends on: CI-IOS-HANG-01. State: planned. Evidence: none.

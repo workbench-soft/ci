@@ -1,0 +1,10 @@
+name: Prepare the Maestro flow runner
+description: Puts the path of flows.sh in IOS_FLOWS. It runs the flows again when the simulator itself hung.
+runs:
+  using: composite
+  steps:
+    - name: Find the flow runner
+      shell: bash
+      env:
+        FLOWS_SH: ${{ github.action_path }}/flows.sh
+      run: echo "IOS_FLOWS=$FLOWS_SH" >> "$GITHUB_ENV"
