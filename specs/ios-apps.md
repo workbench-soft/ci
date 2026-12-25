@@ -198,3 +198,26 @@ it does not contact App Store Connect.
       both callers build the same Apple URL and bearer header and throw the same
       HTTP error. Keep parsing and JWT lifetimes in their existing callers.
       This internal refactor adds no public feature or store operation.
+
+## 2026-12-26 Flows survive a hung simulator (WBS-37)
+
+- **Why** the simulator's Metal can hang while WebKit opens it for a WebGL page.
+  The page stays blank, or Maestro loses the simulator. SpotTheCam run
+  [51829030526](https://github.com/workbench-soft/spotthecam/actions/runs/51829030526)
+  failed both flows with no reason, and its `specs/ios-app.md` holds the stacks.
+- **Decision** the flows get a new try only when a hang is proven, so a fault of
+  the app still fails at once. The log prints the proof as a warning.
+- **Proof** one of three: a WebKit GPU process stuck in
+  `MTLCreateSystemDefaultDevice` in 2 samples in a row, no screenshot within
+  30 seconds, or a failed flow for which Maestro gives no reason.
+- **New try** the simulator service restarts, the same simulator boots with its
+  apps and roots, the load drops, and all flows run again. At most 3 tries.
+- **Limit** flows that change the files of `phone_files` start the new try with
+  the changed files.
+- [ ] CI-IOS-HANG-01: `actions/ios-flows/flows.sh` runs the flows and does the
+      above. Depends on: none. Paths: `actions/ios-flows/`, `actions/ios-boot/`,
+      `ios-simulator.yml`. Acceptance: a hang gets a new try and a failed
+      assertion does not. Tests: `.github/scripts/test-ios-flows.sh`.
+      State: planned. Evidence: none.
+- [ ] CI-IOS-HANG-02: an iOS run of an app passes through the script on the Mac.
+      Depends on: CI-IOS-HANG-01. State: planned. Evidence: none.
