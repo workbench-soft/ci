@@ -12,6 +12,7 @@ Shared GitHub Actions steps for the workbench-soft repos. A fix here reaches eac
 | `scripts/ios-check.ts`                        | Lists each Android only piece of an app with no iOS plan, and fails on one missing from `ios-check.json`      |
 | `actions/affected`                            | Says whether a product changed since its last green run or release, so CI skips the jobs of an unchanged one  |
 | `actions/ios-check`                           | Runs `ios-check.ts` in a job of the app repo                                                                  |
+| `actions/ios-boot`                            | Boots a clean iPhone simulator with a 4 minute limit and one retry                                            |
 | `actions/ios-trusted-root`                    | Validates independently approved CA roots for a temporary curl bundle and the selected simulator              |
 | `actions/play-upload`                         | Sends an Android bundle to a Google Play track with What's New in 9 languages                                 |
 | `.github/workflows/ios-simulator.yml`         | Builds an Expo or Capacitor app for the iPhone simulator, runs its Maestro flows, uploads the screenshots     |
@@ -194,6 +195,7 @@ jobs:
 - **Check first** the `ios-check` job runs on the org's `CI_RUNNER` and stops the run before the macOS job when an item is missing.
 - **npm apps** an app with `package-lock.json` skips `pnpm install` and runs `cap` through `npm exec`. It passes `install_args: node` and installs in `web_build`, such as `npm ci && npm run build`.
 - **Build** `expo prebuild --platform ios`, or the web build with `cap sync ios`, or for `native` the Xcode project in git as it is, then `pod install` and `xcodebuild` in Release for `iphonesimulator` with signing off.
+- **Boot limit** a boot that takes over 4 minutes gets a restart of the simulator service and a second try, then the job fails.
 - **Run** an iPhone simulator of the newest iOS boots, a plain model such as "iPhone 17 Pro" first and the foldable iPhone Duo last, the app launches for `launch.png`, and Maestro `cli-2.12.1` runs each flow under `e2e/maestro/`, or under the folder in `flows` for a repo with a second app.
 - **Phone files** `phone_files` names a folder whose files go into "On My iPhone" before the flows. `phone_files_after` names the files that have to be there after them, with the same bytes. Hidden files and empty folders don't count.
 - **Other repo** `repository`, `ref` and the `checkout_token` secret build an app repo other than the caller. A public repo, such as `workbench-soft.github.io`, builds a private app that way on `macos-latest` at no minutes, and only the log is public.

@@ -1,0 +1,15 @@
+name: Boot an iPhone simulator
+description: Boots a clean iPhone simulator with a time limit and one retry, and puts its udid in SIM_UDID.
+inputs:
+  device:
+    description: A simulator name such as "iPhone 17". Empty takes an iPhone of the newest iOS.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Boot an iPhone simulator
+      shell: bash
+      env:
+        DEVICE: ${{ inputs.device }}
+        BOOT: ${{ github.action_path }}/boot.sh
+      run: bash "$BOOT"

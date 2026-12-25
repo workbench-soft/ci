@@ -295,28 +295,9 @@ jobs:
           if [ ! -f "$app/PrivacyInfo.xcprivacy" ]; then echo "::warning::The app has no PrivacyInfo.xcprivacy at its root"; fi
           exit "$status"
       - name: Boot an iPhone simulator
-        env:
-          DEVICE: ${{ inputs.device }}
-        run: |
-          # Picks the named iPhone, or else a plain model such as "iPhone 17" on the newest iOS runtime that has one.
-          # The foldable iPhone Duo of iOS 27 comes last: its status pill covers the top right corner, where apps
-          # put a button, so a flow can't tap it.
-          xcrun simctl list devices available | grep -E '^-- iOS|iPhone' || true
-          pick=$(xcrun simctl list devices available -j | jq -r --arg name "$DEVICE" '
-            [.devices | to_entries[] | select(.key | test("SimRuntime\\.iOS-"))
-              | (.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a | tonumber), (.b | tonumber)]) as $v
-              | .value[] | select(.name | startswith("iPhone")) | select($name == "" or .name == $name)
-              | {v: $v, rank: (if (.name | test("^iPhone [0-9]+( Pro)?$")) then 2 elif (.name | test("Duo|Fold")) then 0 else 1 end), udid, name}]
-            | sort_by([.rank, .v]) | last // empty | "\(.udid) \(.name)"')
-          if [ -z "$pick" ]; then echo "::error::No iPhone simulator matches '$DEVICE'"; exit 1; fi
-          echo "Booting $pick"
-          udid="${pick%% *}"
-          # The ios-vm runner keeps its simulators between runs, so each run starts on a clean one.
-          xcrun simctl shutdown all || true
-          xcrun simctl erase "$udid"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+        uses: workbench-soft/ci/actions/ios-boot@main
+        with:
+          device: ${{ inputs.device }}
       - name: Provision independently approved simulator roots
         uses: workbench-soft/ci/actions/ios-trusted-root@main
         with:
