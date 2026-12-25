@@ -358,6 +358,16 @@ jobs:
           mode: put
           simulator: ${{ env.SIM_UDID }}
           folder: ${{ inputs.app_dir }}/${{ inputs.phone_files }}
+      # An erased iPhone sets itself up after the boot, with a load of 80 to 99 on the Mac. A page can stay blank
+      # through a whole flow then, so the flows wait up to 5 minutes for the load to drop.
+      - name: Wait for the Mac to settle
+        run: |
+          for _ in $(seq 1 30); do
+            load=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
+            if [ "$load" -lt 10 ]; then break; fi
+            sleep 10
+          done
+          echo "Load before the flows: $load"
       # A simulator that stops answering leaves no screen and no log, so the busiest processes name the cause.
       # These two steps stay apart from the flows: on Windows actionlint hangs on a run script past 4096 bytes.
       - name: Show the busiest processes before the flows
@@ -451,6 +461,11 @@ jobs:
           if [ -n "$pid" ]; then
             sample "$pid" 3 2>/dev/null | sed -n '/^Call graph/,/^Total number/p' | cut -c1-180 | head -n 70 || true
           fi
+          # iOS can end the process of a web page, and the screen then stays blank until the page loads again.
+          echo "Web pages that iOS ended:"
+          xcrun simctl spawn "$SIM_UDID" log show --last 15m --style compact \
+            --predicate 'subsystem == "com.apple.WebKit" AND eventMessage CONTAINS[c] "didTerminate"' 2>/dev/null |
+            grep -v '^Timestamp' | cut -c1-240 | tail -n 20 || true
       - name: Compare the files on the iPhone
         if: inputs.phone_files_after != '' && steps.maestro.outcome == 'success'
         uses: workbench-soft/ci/actions/ios-phone-files@main
