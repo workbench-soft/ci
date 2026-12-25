@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { fakePlay } from "./fake-play.fixture.ts";
-import { bundles, release } from "./release.ts";
+import { bundles } from "./bundles.ts";
+import { release } from "./release.ts";
 
 const notes = [{ language: "en-US", text: "Fixes" }];
 let root: string;
@@ -59,6 +60,21 @@ test("does not repeat a commit with an unknown result", async () => {
   const { fake, job } = await setup();
   fake.dropCommit();
   await expect(release(fake.play, job)).rejects.toThrow("Check Play Console");
+  expect(fake.calls.filter((line) => line.includes(":commit"))).toHaveLength(1);
+});
+
+test("leaves a draft release for an app Play has not published", async () => {
+  const { fake, job } = await setup();
+  fake.refuseCommits(1, "Only releases with status draft may be created on draft app.");
+  expect(await release(fake.play, job)).toEqual(["42"]);
+  expect(fake.bodies["PUT"]).toMatchObject({ releases: [{ status: "draft" }] });
+  expect(fake.files).toHaveLength(1);
+});
+
+test("keeps any other refusal", async () => {
+  const { fake, job } = await setup();
+  fake.refuseCommits(1, "The caller does not have permission");
+  await expect(release(fake.play, job)).rejects.toThrow("does not have permission");
   expect(fake.calls.filter((line) => line.includes(":commit"))).toHaveLength(1);
 });
 

@@ -17,6 +17,8 @@ export async function fakePlay(fault: Fault = () => undefined) {
   const bodies: Record<string, unknown> = {};
   let parts = 0;
   let commitDrops = false;
+  let refusals = 0;
+  let refusal = "";
   let held = Buffer.alloc(0);
 
   async function put(req: IncomingMessage, res: ServerResponse) {
@@ -55,6 +57,8 @@ export async function fakePlay(fault: Fault = () => undefined) {
         return void res.writeHead(200, { Location: `${base}/session` }).end();
       }
       if (url.includes(":commit") && commitDrops) return void req.socket.destroy();
+      if (url.includes(":commit") && refusals-- > 0)
+        return void res.writeHead(400).end(JSON.stringify({ error: { message: refusal } }));
       if (url.endsWith("/tracks")) return void res.end('{"tracks":[{"track":"production"}]}');
       res.end('{"id":"7"}');
     })();
@@ -68,6 +72,10 @@ export async function fakePlay(fault: Fault = () => undefined) {
     files,
     bodies,
     dropCommit: () => (commitDrops = true),
+    refuseCommits: (count: number, message: string) => {
+      refusals = count;
+      refusal = message;
+    },
     close: () => {
       server.closeAllConnections();
       server.close();

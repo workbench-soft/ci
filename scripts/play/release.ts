@@ -1,5 +1,5 @@
-import { globSync } from "node:fs";
 import { call, type Play } from "./api.ts";
+import { bundles } from "./bundles.ts";
 import type { Note } from "./notes.ts";
 import { upload } from "./resumable.ts";
 import { Transient } from "./retry.ts";
@@ -14,22 +14,6 @@ export type Release = {
   unsent: boolean;
 };
 
-export function bundles(patterns: string): string[] {
-  const files = patterns
-    .split(",")
-    .map((pattern) => pattern.trim())
-    .filter(Boolean)
-    .flatMap((pattern) => {
-      const found = globSync(pattern);
-      if (found.length === 0) throw new Error(`No bundle matches ${pattern}`);
-      return found;
-    });
-  if (files.length === 0) throw new Error("release_files is empty");
-  const other = files.find((file) => !file.endsWith(".aab"));
-  if (other) throw new Error(`${other} is not an Android bundle`);
-  return files;
-}
-
 async function checkTrack(play: Play, edit: string, track: string): Promise<void> {
   const { tracks = [] } = await call<{ tracks?: { track: string }[] }>(play, {
     what: "Reading the tracks",
@@ -40,6 +24,10 @@ async function checkTrack(play: Play, edit: string, track: string): Promise<void
   if (!names.includes(track))
     throw new Error(`Track "${track}" is missing. Play has: ${names.join(", ")}`);
 }
+
+/** Play takes only draft releases until the app is first published. */
+const draftApp = (error: unknown) =>
+  error instanceof Error && /status draft.*draft app/i.test(error.message);
 
 async function commit(play: Play, edit: string, unsent: boolean): Promise<void> {
   const path = `edits/${edit}:commit?changesNotSentForReview=${unsent}`;
@@ -79,18 +67,29 @@ export async function release(play: Play, job: Release): Promise<string[]> {
       );
     codes.push(String(versionCode));
   }
-  const entry = {
-    name: job.name,
-    status: "completed",
-    versionCodes: codes,
-    releaseNotes: job.notes,
+  const setTrack = (status: "completed" | "draft") =>
+    call(play, {
+      what: "Setting the track",
+      method: "PUT",
+      path: `edits/${id}/tracks/${job.track}`,
+      body: {
+        track: job.track,
+        releases: [{ name: job.name, status, versionCodes: codes, releaseNotes: job.notes }],
+      },
+    });
+  const publish = async (status: "completed" | "draft") => {
+    await setTrack(status);
+    await commit(play, id, job.unsent);
   };
-  await call(play, {
-    what: "Setting the track",
-    method: "PUT",
-    path: `edits/${id}/tracks/${job.track}`,
-    body: { track: job.track, releases: [entry] },
-  });
-  await commit(play, id, job.unsent);
+  try {
+    await publish("completed");
+  } catch (error) {
+    if (!draftApp(error)) throw error;
+    // Play refused the commit, so the edit is still open and a second one is safe.
+    await publish("draft");
+    console.log(
+      "::warning::The app is a draft, so the release is too. Publish it in Play Console.",
+    );
+  }
   return codes;
 }
