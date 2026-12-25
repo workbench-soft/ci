@@ -181,20 +181,20 @@ it does not contact App Store Connect.
 
 ## 2026-12-16 Shared App Store Connect request boundary
 
-- [ ] CI-ASC-02: Extract the authenticated HTTP request and error handling
+- [x] CI-ASC-02: Extract the authenticated HTTP request and error handling
       shared by version lookup and asset management. Depends on: shared JWT signing.
       Paths: `scripts/asc-request.ts`, `scripts/ios-version.ts`,
       `scripts/asc-api.ts`, and focused tests.
       Acceptance: unchanged URL, method, headers, body, error text, response
       parsing, credential timing and upload behavior. Tests: mocked fetch only.
-      State: implemented; verification pending in PR #152. Evidence: pre-plan
-      `15f60b5857772282a417e33b7f00a4ca7b300a33`; three mocked-fetch tests added.
-      Scoped Oxlint 1.96.0 (115 non-type-aware rules) passed on four TS paths;
-      full type-aware lint lacks project Node types; Oxfmt 0.75.0 and Markdownlint
-      0.24.0 unavailable. Main tests and publication pending. Baseline main
+      State: done. Evidence: [PR #152](https://github.com/workbench-soft/ci/pull/152) merged as
+      `2082302`. `scripts/asc-request.ts` serves `ios-version.ts` and
+      `asc-api.ts`. On main at `86de68f` the
+      [Lint run](https://github.com/workbench-soft/ci/actions/runs/51784330632)
+      passed lint, types and the three mocked-fetch tests, and
+      [v2026.12.25.11](https://github.com/workbench-soft/ci/releases/tag/v2026.12.25.11)
+      holds the change. Baseline main
       `5e90bfc5991cc6e6207321650f2111ea109c298b`;
       both callers build the same Apple URL and bearer header and throw the same
       HTTP error. Keep parsing and JWT lifetimes in their existing callers.
-      Next: verify main Checks, AutoHeal and release; reconcile workspace spec
-      register under its separate claim.
       This internal refactor adds no public feature or store operation.
