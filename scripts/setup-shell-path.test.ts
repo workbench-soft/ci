@@ -8,7 +8,7 @@ const file = new URL("../actions/setup/action.yml", import.meta.url);
 const action = readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 const name = "- name: Put the shells ahead of the mise folders\n";
 const step = action.split(name)[1]?.split("\n    - ")[0] ?? "";
-const shell = step.match(/^\s+shell: (\S+)/m)?.[1] ?? "";
+const [, shell = "", options = ""] = step.match(/^\s+shell: (\S+) (.*)$/m) ?? [];
 const script = (step.split("run: |\n")[1] ?? "").replaceAll(/^ {8}/gm, "");
 
 it("runs right after mise-action, before a step that looks for a shell", () => {
@@ -26,19 +26,13 @@ it.skipIf(process.platform !== "win32")(
   () => {
     const temp = mkdtempSync(join(tmpdir(), "ci shell path "));
     try {
-      const path = join(temp, "step.ps1");
+      // The runner names the script of a custom shell with no extension.
+      const path = join(temp, "step");
       const added = join(temp, "path.txt");
       writeFileSync(path, script);
       writeFileSync(added, "C:\\before\n");
-      const args = [
-        "-NoProfile",
-        "-NonInteractive",
-        "-ExecutionPolicy",
-        "RemoteSigned",
-        "-File",
-        path,
-      ];
-      const result = spawnSync(shell, args, {
+      const result = spawnSync(shell, [options.replace("{0}", path)], {
+        windowsVerbatimArguments: true,
         env: { ...process.env, GITHUB_PATH: added },
         encoding: "utf8",
         timeout: 60_000,
