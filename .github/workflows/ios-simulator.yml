@@ -358,6 +358,11 @@ jobs:
           mode: put
           simulator: ${{ env.SIM_UDID }}
           folder: ${{ inputs.app_dir }}/${{ inputs.phone_files }}
+      # A simulator that stops answering leaves no screen and no log, so the busiest processes name the cause.
+      # These two steps stay apart from the flows: on Windows actionlint hangs on a run script past 4096 bytes.
+      - name: Show the busiest processes before the flows
+        run: |
+          top -l 2 -n 12 -o cpu -stats pid,command,cpu,mem,time | awk '/^Processes/ { n++ } n == 2' || true
       - name: Run the Maestro flows
         id: maestro
         continue-on-error: ${{ !inputs.flows_gate && !inputs.upload }}
@@ -382,12 +387,6 @@ jobs:
           mise install $tools
           out="$IOS_OUT/maestro"
           mkdir -p "$out"
-          # A simulator that stops answering leaves no screen and no log, so the busiest processes name the cause.
-          busy() {
-            echo "Busiest processes $1:"
-            top -l 2 -n 12 -o cpu -stats pid,command,cpu,mem,time | awk '/^Processes/ { n++ } n == 2' || true
-          }
-          busy "before the flows"
           status=0
           # shellcheck disable=SC2086
           mise x $tools -- maestro --device "$SIM_UDID" test "$FLOWS" \
@@ -402,10 +401,6 @@ jobs:
           echo "Screenshots: $(find "$out" -maxdepth 1 -name '*.png' -exec basename {} \; | tr '\n' ' ')"
           echo "Nested pictures: $(find "$out" -mindepth 2 -name '*.png' | head -n 40 | tr '\n' ' ')"
           if [ "$status" -ne 0 ]; then
-            busy "after the failed flows"
-            # The call stack of the app tells a stuck main thread from a slow Mac.
-            pid=$(pgrep -f "/$(basename "$(find "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -n 1)")/" | head -n 1 || true)
-            if [ -n "$pid" ]; then sample "$pid" 3 2>/dev/null | sed -n '/^Call graph/,/^Total number/p' | cut -c1-180 | head -n 70 || true; fi
             # The artifact can fail to upload, so the log shows the texts on screen when a flow failed.
             # Each text comes with its bounds, so a tap that lands on another element shows.
             echo "Texts on screen now:"
@@ -446,6 +441,16 @@ jobs:
             done
           fi
           exit "$status"
+      - name: Show the busiest processes after the failed flows
+        if: always() && steps.maestro.outcome == 'failure'
+        run: |
+          top -l 2 -n 12 -o cpu -stats pid,command,cpu,mem,time | awk '/^Processes/ { n++ } n == 2' || true
+          # The call stack of the app tells a stuck main thread from a slow Mac.
+          app=$(find "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -n 1)
+          pid=$(pgrep -f "/$(basename "$app")/" | head -n 1 || true)
+          if [ -n "$pid" ]; then
+            sample "$pid" 3 2>/dev/null | sed -n '/^Call graph/,/^Total number/p' | cut -c1-180 | head -n 70 || true
+          fi
       - name: Compare the files on the iPhone
         if: inputs.phone_files_after != '' && steps.maestro.outcome == 'success'
         uses: workbench-soft/ci/actions/ios-phone-files@main
