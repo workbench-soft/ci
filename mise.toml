@@ -18,8 +18,8 @@ description = "Check the workflows, the scripts, the TypeScript and the format o
 run = [
   "markdownlint-cli2",
   "actionlint",
-  "sh -c 'shellcheck actions/setup/prepare-pnpm.sh .github/scripts/*.sh'",
-  "shfmt -i 2 -ci -d actions/setup/prepare-pnpm.sh .github/scripts",
+  "sh -c 'shellcheck actions/setup/prepare-pnpm.sh actions/ios-boot/boot.sh .github/scripts/*.sh'",
+  "shfmt -i 2 -ci -d actions/setup/prepare-pnpm.sh actions/ios-boot/boot.sh .github/scripts",
   "oxfmt --check",
   "pnpm lint",
   "pnpm typecheck",
@@ -27,12 +27,13 @@ run = [
 
 [tasks.format]
 description = "Format the scripts and every other file"
-run = ["shfmt -i 2 -ci -w .github/scripts", "oxfmt"]
+run = ["shfmt -i 2 -ci -w actions/ios-boot/boot.sh .github/scripts", "oxfmt"]
 
 [tasks.e2e]
 description = "Exercise release and source-line commands against disposable Git repositories"
 run = [
   "sh .github/scripts/test-release.sh",
+  "sh .github/scripts/test-ios-boot.sh",
   "node --test scripts/source-lines.node.mts scripts/source-lines-callback.node.mts",
 ]
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Boot limit** `actions/ios-boot` gives a simulator boot 4 minutes, restarts the simulator service, tries once more, then fails with a clear error. A Tick-a-Lot run hung in the boot for 55 minutes and held the one Mac.
 - **Mac freed sooner** `ios-simulator.yml` gives the simulator 2 minutes to shut down. A simulator that stopped answering held the one Mac past a cancel, and other apps waited for it.
 - **First Play release** `actions/play-upload` leaves a draft release when the app is not published yet. Play refuses any other kind there.
 - **Calm Mac first** `ios-simulator.yml` waits up to 5 minutes for the load to drop below 10 before the flows, and a failed flow lists the web pages that iOS ended.
