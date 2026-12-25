@@ -23,6 +23,12 @@ foreach ($tool in $installed.PSObject.Properties | Where-Object { $_.Name -like 
     $links = Join-Path $copy.install_path 'node_modules\.mise'
     if (-not (Test-Path -LiteralPath $links)) { continue }
     $name = "$($tool.Name)@$($copy.version)"
+    # A forced install deletes files first, so it breaks a tool that another job runs right now.
+    $users = @(& (Join-Path $PSScriptRoot 'tool-users.ps1') -Path (Split-Path $copy.install_path))
+    if ($users.Count -gt 0) {
+      Write-Output "::warning::$name stays as it is, in use by $($users -join ', ')"
+      continue
+    }
     Write-Output "Installing $name again, its links can't be read by an elevated runner"
     & mise install --force $name
     if ($LASTEXITCODE -ne 0) { Write-Output "::warning::$name was not replaced" }

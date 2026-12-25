@@ -125,6 +125,9 @@ existing actual composite-action checks.
     steps can't follow it in the same job.
   - **`actions/setup-node` and friends** each pins a version apart from
     `mise.toml`, and each runner downloads its own copy.
+- **Shared installs** jobs on one PC share the tool folder, so
+  `install-tools.ps1` lets one job write at a time. A tool that another job
+  runs stays as it is: a forced install deletes files before it fails.
 - **Cost to undo** medium. Each caller's setup steps change.
 
 ### Dependabot: test the branch, then merge

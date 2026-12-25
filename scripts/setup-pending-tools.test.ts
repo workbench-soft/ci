@@ -6,12 +6,15 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
 const script = fileURLToPath(new URL("../actions/setup/pending-tools.ps1", import.meta.url));
-const action = readFileSync(new URL("../actions/setup/action.yml", import.meta.url), "utf8");
+const install = readFileSync(
+  new URL("../actions/setup/install-tools.ps1", import.meta.url),
+  "utf8",
+);
 
 it("drops installed tools under the install lock, before mise install", () => {
-  const at = action.indexOf("pending-tools.ps1");
-  expect(at).toBeGreaterThan(action.indexOf("$mutex.WaitOne"));
-  expect(at).toBeLessThan(action.indexOf("& mise install @tools"));
+  const at = install.indexOf("pending-tools.ps1");
+  expect(at).toBeGreaterThan(install.indexOf("$mutex.WaitOne"));
+  expect(at).toBeLessThan(install.indexOf("& mise install @tools"));
 });
 
 const copy = (version: string, requested_version = version, installed = true) => [
