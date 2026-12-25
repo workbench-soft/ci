@@ -31,6 +31,18 @@ runs:
         install: ${{ runner.environment == 'github-hosted' }}
         # Keep caches for different selected tool sets separate.
         install_args: ${{ inputs.install_args }}
+    # The runner looks for bash and powershell in each PATH folder in turn. mise-action puts its tool folders first,
+    # and some are links that another job's mise makes again. The lookup then fails with "being used by another process".
+    - name: Put the shells ahead of the mise folders
+      if: runner.os == 'Windows'
+      # A full path skips that lookup.
+      shell: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $shells = @("$PSHOME\powershell.exe", "$env:ProgramFiles\Git\bin\bash.exe") | Where-Object { Test-Path -LiteralPath $_ }
+        $folders = ($shells | ForEach-Object { Split-Path $_ }) -join "`n"
+        # Out-File of Windows PowerShell writes a byte order mark, which would spoil the first path.
+        [IO.File]::AppendAllText($env:GITHUB_PATH, "$folders`n")
     - name: Install the tools, one job at a time on the PC
       if: runner.environment != 'github-hosted' && runner.os == 'Windows'
       # The runner writes a local .ps1. Scope its policy to this process, not the user or machine.

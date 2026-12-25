@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Shell lookup on Windows** `actions/setup` puts the folders of bash and PowerShell ahead of the mise tool folders. A SpotTheCam run failed with "The process cannot access the file" on a mise link that another job was using.
 - **Boot limit** `actions/ios-boot` gives a simulator boot 4 minutes, restarts the simulator service, tries once more, then fails with a clear error. A Tick-a-Lot run hung in the boot for 55 minutes and held the one Mac.
 - **Mac freed sooner** `ios-simulator.yml` gives the simulator 2 minutes to shut down. A simulator that stopped answering held the one Mac past a cancel, and other apps waited for it.
 - **First Play release** `actions/play-upload` leaves a draft release when the app is not published yet. Play refuses any other kind there.

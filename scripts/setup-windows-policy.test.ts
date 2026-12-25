@@ -30,28 +30,32 @@ it("checks the selected Node and pnpm binaries before waiting for the install mu
   expect(windows).toContain("mise install @tools");
 });
 
-it.skipIf(process.platform !== "win32")("runs under a restricted parent policy", () => {
-  const temp = mkdtempSync(join(tmpdir(), "ci setup policy "));
-  try {
-    const path = join(temp, "runner step.ps1");
-    writeFileSync(path, "Get-ExecutionPolicy -Scope Process\nexit 17\n");
-    expect(shell).toBe(expected);
-    const result = spawnSync(
-      "powershell",
-      ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned", "-File", path],
-      {
-        env: { ...process.env, PSExecutionPolicyPreference: "Restricted" },
-        encoding: "utf8",
-        timeout: 30_000,
-      },
-    );
-    expect(result.error).toBeUndefined();
-    expect(result.status).toBe(17);
-    expect(result.stdout.trim()).toBe("RemoteSigned");
-  } finally {
-    rmSync(temp, { recursive: true, force: true });
-  }
-});
+it.skipIf(process.platform !== "win32")(
+  "runs under a restricted parent policy",
+  () => {
+    const temp = mkdtempSync(join(tmpdir(), "ci setup policy "));
+    try {
+      const path = join(temp, "runner step.ps1");
+      writeFileSync(path, "Get-ExecutionPolicy -Scope Process\nexit 17\n");
+      expect(shell).toBe(expected);
+      const result = spawnSync(
+        "powershell",
+        ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned", "-File", path],
+        {
+          env: { ...process.env, PSExecutionPolicyPreference: "Restricted" },
+          encoding: "utf8",
+          timeout: 30_000,
+        },
+      );
+      expect(result.error).toBeUndefined();
+      expect(result.status).toBe(17);
+      expect(result.stdout.trim()).toBe("RemoteSigned");
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  },
+  60_000,
+);
 
 it("keeps the npm installer selection for caller steps", () => {
   const firstStep = action.split("- uses: jdx/mise-action@")[0] ?? "";
