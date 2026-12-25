@@ -358,6 +358,11 @@ jobs:
           mode: put
           simulator: ${{ env.SIM_UDID }}
           folder: ${{ inputs.app_dir }}/${{ inputs.phone_files }}
+      # A simulator that stops answering leaves no screen and no log, so the busiest processes name the cause.
+      # These two steps stay apart from the flows: on Windows actionlint hangs on a run script past 4096 bytes.
+      - name: Show the busiest processes before the flows
+        run: |
+          top -l 2 -n 12 -o cpu -stats pid,command,cpu,mem,time | awk '/^Processes/ { n++ } n == 2' || true
       - name: Run the Maestro flows
         id: maestro
         continue-on-error: ${{ !inputs.flows_gate && !inputs.upload }}
@@ -436,6 +441,16 @@ jobs:
             done
           fi
           exit "$status"
+      - name: Show the busiest processes after the failed flows
+        if: always() && steps.maestro.outcome == 'failure'
+        run: |
+          top -l 2 -n 12 -o cpu -stats pid,command,cpu,mem,time | awk '/^Processes/ { n++ } n == 2' || true
+          # The call stack of the app tells a stuck main thread from a slow Mac.
+          app=$(find "$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -n 1)
+          pid=$(pgrep -f "/$(basename "$app")/" | head -n 1 || true)
+          if [ -n "$pid" ]; then
+            sample "$pid" 3 2>/dev/null | sed -n '/^Call graph/,/^Total number/p' | cut -c1-180 | head -n 70 || true
+          fi
       - name: Compare the files on the iPhone
         if: inputs.phone_files_after != '' && steps.maestro.outcome == 'success'
         uses: workbench-soft/ci/actions/ios-phone-files@main
