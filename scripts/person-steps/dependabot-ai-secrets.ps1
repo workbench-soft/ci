@@ -9,7 +9,7 @@ $repos = @('alina-photo', 'app-updater', 'aspirationstyle', 'baristep', 'chrome-
   'reddit-desk', 'servohop', 'skyaltar', 'suno-download', 'tickalot', 'tripforge', 'wake-share')
 $env:GH_PAGER = 'cat'
 if (-not $env:BWS_ACCESS_TOKEN) { $env:BWS_ACCESS_TOKEN = [Environment]::GetEnvironmentVariable('BWS_ACCESS_TOKEN', 'User') }
-$project = ((mise x -- bws project list -o json) -join "`n" | ConvertFrom-Json | Where-Object { $_.name -eq 'workbench-soft' }).id
+$project = (((mise x -- bws project list -o json) -join "`n" | ConvertFrom-Json) | Where-Object { $_.name -eq 'workbench-soft' }).id
 $keys = ((mise x -- bws secret list $project -o json) -join "`n" | ConvertFrom-Json).key
 
 # 1. The Claude token
