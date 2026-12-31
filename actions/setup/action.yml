@@ -21,7 +21,7 @@ runs:
     # $GITHUB_ENV carries the job's own shim folder to every later step, the caller's steps too.
     - shell: bash
       run: printf '%s\n' "MISE_SHIMS_DIR=$RUNNER_TEMP/mise-shims" "MISE_NPM_PACKAGE_MANAGER=npm" >> "$GITHUB_ENV"
-    - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+    - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
       env:
         MISE_NPM_PACKAGE_MANAGER: npm
       with:
