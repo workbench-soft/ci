@@ -1,4 +1,4 @@
-name: Dependabot immediate merge
+name: Dependabot verified merge
 on:
   workflow_call:
     inputs:
@@ -23,7 +23,9 @@ jobs:
   merge:
     if: >-
       github.event_name == 'workflow_run' &&
-      github.event.workflow_run.name == 'Dependabot ready' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.path == '.github/workflows/dependabot-checks.yml' ||
+       (github.repository == 'workbench-soft/ci' && github.event.workflow_run.path == '.github/workflows/lint.yml')) &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.actor.login == 'dependabot[bot]' &&
       startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
@@ -38,6 +40,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
       BRANCH: ${{ github.event.workflow_run.head_branch }}
       WORKFLOWS: ${{ inputs.workflows }}
       ALLOW_MAJOR: ${{ inputs.allow_major }}

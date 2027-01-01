@@ -8,6 +8,16 @@ pr=$(gh api "repos/$GH_REPO/pulls?head=$GITHUB_REPOSITORY_OWNER:$BRANCH&state=op
 [ -n "$pr" ] || { say "No eligible open Dependabot PR." stop; exit 0; }
 read -r number SHA BASE <<< "$pr"
 commits=$(gh api "repos/$GH_REPO/pulls/$number/commits?per_page=100")
+if [[ $BASE != main || $SHA != "${TESTED_SHA:-}" ]]; then
+  say "No successful validation for this head." stop
+  exit 0
+fi
+jobs=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs?per_page=100")
+if ! jq -e '.total_count > 0 and .total_count == (.jobs | length) and
+  all(.jobs[]; .conclusion == "success")' <<< "$jobs" >/dev/null; then
+  say "Validation jobs are missing, skipped or unsuccessful." stop
+  exit 0
+fi
 # The commit list and the guarded merge must refer to the same head.
 if ! jq -e --arg head "$SHA" 'last.sha == $head' <<< "$commits" >/dev/null; then
   say "Commit list does not match the current PR head." stop
@@ -31,7 +41,7 @@ fi
 # dependency-policy-end
 labels=$(gh pr view "$number" --json labels --jq '[.labels[].name] | join(" ")')
 case " $labels " in *" needs-person "*) say "PR #$number needs a decision." stop; exit 0 ;; esac
-# Ensure post-merge validation and publication can start without PR-branch CI.
+# Ensure post-merge validation and publication can start after PR validation.
 active=$(gh api "repos/$GH_REPO/actions/workflows?per_page=100"   --jq '.workflows[] | select(.state == "active") | .path | select(startswith(".github/workflows/")) | ltrimstr(".github/workflows/")')
 for paired in $active; do
   yaml=$(gh workflow view "$paired" --ref "$BASE" --yaml) || continue
@@ -50,7 +60,7 @@ for workflow in $WORKFLOWS; do
 done
 # GitHub rejects stale heads and any mandatory branch protection.
 gh api --method PUT "repos/$GH_REPO/pulls/$number/merge"   -f merge_method=squash -f sha="$SHA" >/dev/null
-echo "Merged #$number at head $SHA without waiting for optional branch CI."
+echo "Merged #$number at head $SHA after successful validation."
 if [ -z "$DISPATCH_TOKEN" ]; then
   echo "::warning::No dispatch_token; downstream workflow_run releases may not trigger."
   DISPATCH_TOKEN=$GH_TOKEN
