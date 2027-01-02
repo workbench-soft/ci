@@ -6,7 +6,7 @@
 - **Fix** persist the selected npm package manager across the whole job.
 - **How** write `MISE_NPM_PACKAGE_MANAGER=npm` to `GITHUB_ENV` before mise setup.
 - **Risk** a caller that needs another installer must use an explicit, consistent action contract.
-- **Next** merge the setup fix and verify the shared CI and an affected caller.
+- **Next** roll out real Dependabot-only checks and safe automated recovery; preserve main-first checks for ordinary PRs. See DB01–DB05 below.
 
 ## 2026-10-29 First version
 
@@ -228,3 +228,24 @@ SpotTheCam run [51825407689](https://github.com/workbench-soft/spotthecam/action
 - **Script name** the runner gives the script of a custom shell no `.ps1` extension, and `powershell -File` refuses such a file. The first version failed every Windows job that way, as in KeepPad run [51831092683](https://github.com/workbench-soft/keeppad/actions/runs/51831092683). The step MUST read the script with `-Command`.
 - **Limit** a caller step with another shell, such as `pwsh`, still walks the mise folders.
 - [x] SHELL01: on Windows, `actions/setup` puts the folders of PowerShell and Git's bash first in `PATH`. Depends on: none. Paths: `actions/setup/action.yml`, `scripts/setup-shell-path.test.ts`. Acceptance: the unit test passes, and an app repo's main run passes setup and finds bash in `C:\Program Files\Git\bin`. State: done. Evidence: main runs [51838066316](https://github.com/workbench-soft/foldwell/actions/runs/51838066316) of Foldwell and [51841705163](https://github.com/workbench-soft/tickalot/actions/runs/51841705163) of Tickalot passed with this action and show `shell: C:\Program Files\Git\bin\bash.EXE`.
+
+## 2027-01-02 Dependabot-only pre-merge checks and recovery
+
+The owner wants dependency pull requests handled without intervention and without breaking main. Ordinary PRs retain the existing main-first policy. The shared gate in [#188](https://github.com/workbench-soft/ci/pull/188) already rejects missing or unsuccessful jobs, stale heads, unverified commits and disallowed major updates. [Foldwell #71](https://github.com/workbench-soft/foldwell/pull/71) is a caller pilot. Older callers still listen for the readiness-only event, which the new gate intentionally rejects.
+
+- **Scope:** every active repository with Dependabot configured. Keep main Checks, AutoHeal, release and deployment rules intact. Neither a readiness echo nor a successful skipped job is validation.
+- **Safety:** a separate read-only PR workflow runs real lint, types, tests and applicable build checks only for same-repository Dependabot PRs. Use isolated standard hosted runners without deployment credentials. The trusted callback consumes no PR artifacts or code; verify signed commits, a successful run and current head, and respect GitHub protections. If the candidate cannot be demonstrated safe, do not merge. Never silently ignore security updates.
+- **Recovery:** rely on Dependabot's native rebase and recreate first. Bound retries and avoid overwriting human edits. If a dependency needs source changes, use the existing authorized automation lanes to deliver a separately checked repair; do not give untrusted PR code write tokens or secrets. Copilot or another paid model is not a prerequisite. Any AI fallback must stay within an explicitly free entitlement, demonstrate the same checks, and never bypass the gate.
+- **Cost:** standard hosted Dependabot checks, minimal jobs, cancellation of superseded runs and no new paid service. Do not enable a general branch-check switch or spend on AI by default.
+
+### Implementation checklist
+
+- [x] DB01: central exact-head pre-merge gate. Evidence: #188 merged, its PR reports 15 local policy tests. Main verification remains separate.
+- [ ] DB02: migrate callers from readiness to real Dependabot-only checks; use each repository's own quality and build commands on isolated runners. Verify ordinary PRs skip these jobs, real checks cannot be skipped, and the trusted callback listens to the validation workflow. Evidence: Foldwell #71 pilot; fleet inventory and further rollout pending.
+- [ ] DB03: deterministic conflict recovery and backlog reconciliation. Request native rebase or recreate for unchanged signed bot branches; do not merge stale, conflicting, failed or unclassified revisions. Verify a real conflict recovery and a green auto-merge.
+- [ ] DB04: evaluate a bounded AI repair fallback using existing free capacity; document actual cost and verified trust boundary. Leave it disabled if no free entitlement is verified.
+- [ ] DB05: reconcile CI skill, caller instructions, organization register and fleet evidence; verify the merged main gate, automated merge and downstream checks/publication for applicable callers. Keep unverified repositories explicit.
+
+### Continuation
+
+Next: inventory all configured callers, migrate stale workflows in independent PRs and request a fresh native rebase for outstanding bot PRs. Confirm main checks and production where applicable. The shared gate must remain fail-closed throughout migration.
