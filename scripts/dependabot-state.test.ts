@@ -56,3 +56,17 @@ test("GitHub-required protection is never bypassed", () => {
   expect(r.error).toMatch(/GitHub rejected required checks/);
   expect(r.trace).not.toContain("merge:");
 });
+test("a stale base requests one fresh Dependabot rebase, never a merge", () => {
+  for (const baseStatus of ["behind", "diverged"]) {
+    const r = decide([green], { baseStatus });
+    expect(r.status).toBe(0);
+    expect(r.trace).toBe("request-rebase\n");
+    expect(decide([green], { baseStatus, rebased: true }).trace).toBe("");
+    expect(decide([green], { baseStatus, human: true }).trace).toBe("");
+  }
+});
+test("an identical or unrecognized comparison cannot merge or request a rebase", () => {
+  for (const baseStatus of ["identical", "unknown"]) {
+    expect(decide([green], { baseStatus }).trace).toBe("");
+  }
+});

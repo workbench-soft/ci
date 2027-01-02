@@ -60,11 +60,11 @@ Spec: [play-upload](../specs/play-upload.md).
 
 ## Dependabot auto merge
 
-- **What it gives** a Dependabot PR merges once the checks pass on its branch, so a bad update stays off main. Claude fixes a red branch, 2 tries at most, and writes at the top of the PR what gets better, what can break and where the repo uses the package.
-- **Limits** a major update waits for a person, unless the repo sets `allow_major`. A PR a person pushed to waits for a review. A PR the fix job gave up on gets the `needs-person` label. Public repos get no fix and no notes, since Claude runs on the PC.
-- **Checks** only the workflows the repo lists in `workflows`, space separated, run on the branch and after the merge, with each push release workflow that waits on one of them. A listed file without `workflow_dispatch` stops the run before the merge.
-- **Public repositories** ordinary PR checks feed a trusted merge decision; verified dependency metadata keeps major or unknown updates open for review. The merge checks that the last verified commit matches the requested head and rejects a changed head.
-- **Follow-ups** with the `CI_DISPATCH_TOKEN` Dependabot secret passed, a Release or Deploy web on `workflow_run` of Checks follows too.
+- **What it gives** only Dependabot changes go through real read-only pre-merge checks; the trusted callback verifies successful jobs and signed dependency metadata on the exact current head. Ordinary PRs keep the main-first policy.
+- **Fresh base** before merging, the callback checks that current main is an ancestor of the validated head. For an outdated, bot-only branch it requests a native Dependabot rebase once per head. A rebased head must pass fresh checks. GitHub's head guard and required protections still apply.
+- **Limits** a major update remains blocked unless the repository sets `allow_major`. An unclassified or human-edited branch or a branch labeled `needs-person` cannot merge automatically. Red, missing or skipped jobs are not validation. No paid AI repair or privileged execution of PR code is enabled.
+- **Checks** the callback listens to `Dependabot checks` (except this repo's Lint pilot); the `workflows` input lists main checks and release workflows to dispatch after the guarded merge. A listed file without `workflow_dispatch` stops the merge.
+- **Follow-ups** pass the `CI_DISPATCH_TOKEN` secret to trigger downstream publication. Never give a dependency-validation job deployment secrets.
 
 Spec: [shared-workflows](../specs/shared-workflows.md).
 
