@@ -62,6 +62,8 @@ export function decide(runs: Run[], options: Options = {}) {
         GH_TOKEN: "fixture-token",
         GH_REPO: "fixture/repo",
         GITHUB_REPOSITORY_OWNER: "fixture",
+        TESTED_SHA: "tested",
+        RUN_ID: "123",
         BRANCH: branch,
         ALLOW_MAJOR: String(!!options.allowMajor),
         WORKFLOWS: "lint.yml",

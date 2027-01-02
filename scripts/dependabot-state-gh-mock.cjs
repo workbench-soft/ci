@@ -26,6 +26,10 @@ if (args[0] === "api" && args.includes("PUT")) {
   process.stdout.write("{}\n");
   process.exit(0);
 }
+if (args[1]?.includes("/jobs?")) {
+  process.stdout.write(JSON.stringify({ jobs: data.runs, total_count: data.runs.length }));
+  process.exit(0);
+}
 let value;
 if (args[0] === "pr" && args[1] === "view") value = data.labels;
 else if (args[0] === "api" && args[1].includes("/pulls?")) value = data.prs;

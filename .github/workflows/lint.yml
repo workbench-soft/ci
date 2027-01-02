@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   actionlint:
-    if: (github.event_name != 'pull_request' || vars.CHECKS_ON_BRANCHES == 'true')
+    if: (github.event_name != 'pull_request' || (github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository))
     # The repo is public, so a GitHub runner costs 0 minutes, and the PC runner group serves private repos only.
     runs-on: ubuntu-latest
     defaults:
