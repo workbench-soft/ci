@@ -15,6 +15,8 @@ type Options = {
   human?: boolean;
   dispatchable?: boolean;
   rejectMerge?: boolean;
+  baseStatus?: string;
+  rebased?: boolean;
 };
 export function decide(runs: Run[], options: Options = {}) {
   const dir = mkdtempSync(join(tmpdir(), "dependency-state-"));
@@ -37,6 +39,7 @@ export function decide(runs: Run[], options: Options = {}) {
         author: { login: bot },
         commit: {
           verification: { verified: !options.unsigned },
+          committer: { date: "2027-01-01T00:00:00Z" },
           message: "Bump package\n  update-type: version-update:semver-" + update,
         },
       },
@@ -45,6 +48,8 @@ export function decide(runs: Run[], options: Options = {}) {
     runs,
     dispatchable: options.dispatchable !== false,
     rejectMerge: !!options.rejectMerge,
+    baseStatus: options.baseStatus ?? "ahead",
+    rebased: !!options.rebased,
   };
   const gh = join(dir, "gh");
   try {

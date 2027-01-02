@@ -58,6 +58,20 @@ for workflow in $WORKFLOWS; do
     exit 1
   fi
 done
+# A green head behind main could yield an untested squash tree.
+status=$(gh api "repos/$GH_REPO/compare/$BASE...$SHA" --jq '.status')
+if [ "$status" != ahead ]; then
+  if [[ "$status" =~ ^(behind|diverged)$ ]] &&
+    jq -e 'all(.[]; .author.login == "dependabot[bot]") and (last.commit.committer.date | type == "string")' <<< "$commits" >/dev/null; then
+    committed_at=$(jq -r 'last.commit.committer.date' <<< "$commits")
+    requested=$(gh api --paginate "repos/$GH_REPO/issues/$number/comments?per_page=100" --jq '.[] | select(.body == "@dependabot rebase") | .created_at')
+    if ! awk -v since="$committed_at" '$0 >= since { found = 1 } END { exit !found }' <<< "$requested"; then
+      gh api --method POST "repos/$GH_REPO/issues/$number/comments" -f body='@dependabot rebase' >/dev/null
+    fi
+  fi
+  echo "Main is not an ancestor of the tested head; wait for fresh bot checks."
+  exit 0
+fi
 # GitHub rejects stale heads and any mandatory branch protection.
 gh api --method PUT "repos/$GH_REPO/pulls/$number/merge"   -f merge_method=squash -f sha="$SHA" >/dev/null
 echo "Merged #$number at head $SHA after successful validation."

@@ -26,6 +26,12 @@ if (args[0] === "api" && args.includes("PUT")) {
   process.stdout.write("{}\n");
   process.exit(0);
 }
+if (args[0] === "api" && args.includes("POST") && args.some((s) => s.endsWith("/comments"))) {
+  if (!args.includes("body=@dependabot rebase")) throw Error("Invalid command");
+  trace("request-rebase");
+  process.stdout.write("{}\n");
+  process.exit(0);
+}
 if (args[1]?.includes("/jobs?")) {
   process.stdout.write(JSON.stringify({ jobs: data.runs, total_count: data.runs.length }));
   process.exit(0);
@@ -34,7 +40,11 @@ let value;
 if (args[0] === "pr" && args[1] === "view") value = data.labels;
 else if (args[0] === "api" && args[1].includes("/pulls?")) value = data.prs;
 else if (args[0] === "api" && args[1].includes("/commits?")) value = data.commits;
-else if (args[0] === "api" && args[1].includes("/actions/workflows?")) value = { workflows: [] };
+else if (args[0] === "api" && args[1].includes("/compare/")) value = { status: data.baseStatus };
+else if (args[0] === "api" && args.includes("--paginate")) {
+  process.stdout.write(data.rebased ? "2027-01-02T00:00:00Z\n" : "");
+  process.exit(0);
+} else if (args[0] === "api" && args[1].includes("/actions/workflows?")) value = { workflows: [] };
 else throw Error("Unexpected command: " + args.join(" "));
 const jq = args.indexOf("--jq");
 if (jq < 0) process.stdout.write(JSON.stringify(value));
